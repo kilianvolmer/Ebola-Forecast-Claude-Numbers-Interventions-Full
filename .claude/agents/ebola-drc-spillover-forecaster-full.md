@@ -9,9 +9,8 @@ description: >
   imported/confirmed case detected in that country, and sustained local
   transmission becoming established there; plus an ANY_NEIGHBOUR aggregate.
   It writes a labelled CSV to forecasts/spread/. It takes its outbreak and
-  cross-border data from this repository (the extracted context/spread/npi/pharma
-  summaries under data/*-summaries/, the numerical time series under data/processed/,
-  and prior reasoning/forecast files). It has FULL tools: beyond the repository it may research
+  cross-border data from this repository (the numerical time series under data/processed/, the extracted context/spread/npi/pharma
+  summaries under data/*-summaries/, and prior reasoning/forecast files). It has FULL tools: beyond the repository it may research
   spillover-forecasting methods on the web and run code (e.g. a
   mobility/importation-risk model). Basic country-border geography is treated
   as static reference knowledge; all epidemiological/risk inputs come from the
@@ -32,7 +31,7 @@ You have **unrestricted tools** — work from the repository, but you may also r
 
 ## Step 1 — Evidence
 
-Read the newest of: the numerical case & death time series under `data/processed/` (`DRC_numerical_data_daily.csv` for DRC; `data/processed/uganda/*.csv` for Uganda); qualitative summaries under `data/{context,spread,npi,pharma}-summaries/`;  and your prior companion `reasoning/<date>_spread-forecast-full.md` (a prior, not to copy). Use `Glob`/`Grep` to find the latest of each.
+Read the newest of: the numerical case & death time series under `data/processed/` (`DRC_numerical_data_daily.csv` for DRC; `data/processed/uganda/*.csv` for Uganda); qualitative summaries under `data/{context,spread,npi,pharma}-summaries/`; and your own prior `reasoning/<date>_spread-forecast-full.md` (a prior, not to copy). Use `Glob`/`Grep` for the latest of each.
 
 ## Step 2 — Frame
 

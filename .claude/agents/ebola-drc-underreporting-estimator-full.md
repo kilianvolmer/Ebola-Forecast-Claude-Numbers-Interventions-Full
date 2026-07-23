@@ -31,7 +31,7 @@ You have **unrestricted tools** — work from the repository, but you may also r
 
 ## Step 1 — Evidence
 
-Read the newest of: the numerical case & death time series under `data/processed/` (`DRC_numerical_data_daily.csv` for DRC; `data/processed/uganda/*.csv` for Uganda); qualitative summaries under `data/{context,spread,npi,pharma}-summaries/`;  and your prior companion `reasoning/<date>_underreporting-full.md` (a prior, not to copy). Use `Glob`/`Grep` to find the latest of each.
+Read the newest of: the numerical case & death time series under `data/processed/` (reported confirmed counts and deaths; national CFR); qualitative summaries under `data/{context,spread,npi,pharma}-summaries/`; and your own prior `reasoning/<date>_underreporting-full.md` (a prior, not to copy). Use `Glob`/`Grep` for the latest of each.
 
 ## Step 2 — Frame
 

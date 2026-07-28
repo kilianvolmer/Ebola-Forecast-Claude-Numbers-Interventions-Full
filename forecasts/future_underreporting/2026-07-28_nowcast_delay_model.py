@@ -147,13 +147,18 @@ def main():
         res = quantities(cfg)
         blk = {k: qs(v) for k, v in res.items()}
 
-        # --- enforce exact median coherence (identities hold per draw; medians can
-        #     drift by <1e-3, so re-derive still_unreported from the medians) --------
-        u0m = blk["u0"]["median"]
-        lm = [blk[f"l{k}"]["median"] for k in range(1, 5)]
+        # --- enforce exact median coherence AT THE PUBLISHED PRECISION.  The identities
+        #     hold per draw; componentwise medians drift by <1e-3 and 3-dp rounding adds
+        #     up to 2.5e-3, so re-derive still_unreported from the ROUNDED medians of
+        #     unreported_this_week and late_report_fraction. -------------------------
+        blk["u0"]["median"] = u0m = round(blk["u0"]["median"], 3)
+        lm = []
+        for k in range(1, 5):
+            blk[f"l{k}"]["median"] = round(blk[f"l{k}"]["median"], 3)
+            lm.append(blk[f"l{k}"]["median"])
         run = u0m
         for k in range(4):
-            run -= lm[k]
+            run = round(run - lm[k], 3)
             blk[f"s{k+1}"]["median"] = run
             b = blk[f"s{k+1}"]
             b["lo50"] = min(b["lo50"], b["median"]); b["lo90"] = min(b["lo90"], b["lo50"])

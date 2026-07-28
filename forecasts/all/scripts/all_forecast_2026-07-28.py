@@ -42,7 +42,7 @@ DAYS_FROM_ANCHOR = [(h - ANCHOR_DATE).days for h in HORIZON_DATES]   # 8, 15, 22
 HLAB = ["+1", "+2", "+3", "+4"]
 ILEN = [8, 7, 7, 7]
 
-NDRAW = 200000
+NDRAW = int(os.environ.get("NDRAW", 200000))
 random.seed(20260728)
 
 FD = FORECAST_DATE.isoformat()
@@ -418,7 +418,8 @@ def finalise_regimes(dist, floor=0.02, ceil=0.96):
 
 
 TP_ROWS = []
-drc_reg = {"cases": classify(ENS["gbar"]), "deaths": classify(ENS["gbar_d"])}
+drc_reg = {"cases": classify(ENS["gbar"], ENS["gnow"]),
+           "deaths": classify(ENS["gbar_d"], ENS["gnow"])}
 ug_reg = [{k: v / NDRAW for k, v in r.items()} for r in UG_REG_RAW]
 
 final = {}

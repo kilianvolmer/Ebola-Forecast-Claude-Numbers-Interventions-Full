@@ -71,11 +71,11 @@ forecast_date,anchor_date,days_from_anchor,source_countries,neighbour_country,ev
 2026-07-28,2026-07-25,22,DRC;Uganda,Zambia,local_transmission,+3,2026-08-16,0.0009
 2026-07-28,2026-07-25,29,DRC;Uganda,Zambia,imported_case,+4,2026-08-23,0.0100
 2026-07-28,2026-07-25,29,DRC;Uganda,Zambia,local_transmission,+4,2026-08-23,0.0016
-2026-07-28,2026-07-25,8,DRC;Uganda,ANY_NEIGHBOUR,imported_case,+1,2026-08-02,0.0961
-2026-07-28,2026-07-25,8,DRC;Uganda,ANY_NEIGHBOUR,local_transmission,+1,2026-08-02,0.0068
+2026-07-28,2026-07-25,8,DRC;Uganda,ANY_NEIGHBOUR,imported_case,+1,2026-08-02,0.0960
+2026-07-28,2026-07-25,8,DRC;Uganda,ANY_NEIGHBOUR,local_transmission,+1,2026-08-02,0.0067
 2026-07-28,2026-07-25,15,DRC;Uganda,ANY_NEIGHBOUR,imported_case,+2,2026-08-09,0.1892
 2026-07-28,2026-07-25,15,DRC;Uganda,ANY_NEIGHBOUR,local_transmission,+2,2026-08-09,0.0267
 2026-07-28,2026-07-25,22,DRC;Uganda,ANY_NEIGHBOUR,imported_case,+3,2026-08-16,0.2812
 2026-07-28,2026-07-25,22,DRC;Uganda,ANY_NEIGHBOUR,local_transmission,+3,2026-08-16,0.0558
 2026-07-28,2026-07-25,29,DRC;Uganda,ANY_NEIGHBOUR,imported_case,+4,2026-08-23,0.3701
-2026-07-28,2026-07-25,29,DRC;Uganda,ANY_NEIGHBOUR,local_transmission,+4,2026-08-23,0.0910
+2026-07-28,2026-07-25,29,DRC;Uganda,ANY_NEIGHBOUR,local_transmission,+4,2026-08-23,0.0911

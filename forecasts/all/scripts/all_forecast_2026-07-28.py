@@ -513,8 +513,11 @@ for name, p4, cfac in NEIGHBOURS:
     for k in range(4):
         pi = 1.0 - (1.0 - p4) ** CUMFRAC[k]
         pl = pi * cfac * ONWARD_TIMING[k]
-        pi = min(max(pi, 0.0005), 0.9)
-        pl = min(max(pl, 0.0002), pi)
+        # clip to keep every probability interior, then round to the 4 dp that
+        # are written out, so that ANY_NEIGHBOUR is exactly 1 - prod(1 - p_i)
+        # of the values actually present in the CSV
+        pi = round(min(max(pi, 0.0005), 0.9), 4)
+        pl = round(min(max(pl, 0.0002), pi), 4)
         imp_by_k[k].append(pi)
         loc_by_k[k].append(pl)
         SPREAD_ROWS.append([name, "imported_case", k, pi])

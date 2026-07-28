@@ -44,9 +44,9 @@ forecast_date,anchor_date,days_from_anchor,country,metric,event,horizon,horizon_
 2026-07-28,2026-07-25,8,Uganda,cases,plateau,+1,2026-08-02,0.02
 2026-07-28,2026-07-25,8,Uganda,cases,peak_decline,+1,2026-08-02,0.02
 2026-07-28,2026-07-25,8,Uganda,cases,reacceleration,+1,2026-08-02,0.10
-2026-07-28,2026-07-25,15,Uganda,cases,continued_trend,+2,2026-08-09,0.80
-2026-07-28,2026-07-25,15,Uganda,cases,any_substantial_change,+2,2026-08-09,0.20
-2026-07-28,2026-07-25,15,Uganda,cases,plateau,+2,2026-08-09,0.09
+2026-07-28,2026-07-25,15,Uganda,cases,continued_trend,+2,2026-08-09,0.79
+2026-07-28,2026-07-25,15,Uganda,cases,any_substantial_change,+2,2026-08-09,0.21
+2026-07-28,2026-07-25,15,Uganda,cases,plateau,+2,2026-08-09,0.10
 2026-07-28,2026-07-25,15,Uganda,cases,peak_decline,+2,2026-08-09,0.02
 2026-07-28,2026-07-25,15,Uganda,cases,reacceleration,+2,2026-08-09,0.09
 2026-07-28,2026-07-25,22,Uganda,cases,continued_trend,+3,2026-08-16,0.72

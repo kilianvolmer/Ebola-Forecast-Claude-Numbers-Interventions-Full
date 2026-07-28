@@ -201,17 +201,18 @@ late_report_fraction  l_k  = (1-p_perm)*[P(j+D <= 6+7k) - P(j+D <= 6+7(k-1))]
 still_unreported      s_k  = u0 - sum_{i<=k} l_i          (s_4 = residual after +4)
 ```
 
-The coherence identities hold **exactly within every draw**; medians of `still_unreported` are
-re-derived from the medians of `u0` and `l_k` so that they hold exactly in the CSV too.
+The coherence identities hold **exactly within every draw**; the published medians of
+`still_unreported` are re-derived from the *3-dp-rounded* medians of `u0` and `l_k`, so the
+identities hold exactly at the published precision as well.
 
 ### Priors (each central value justified above)
 
 | | m (days) | s | q | harm. delay | p_perm |
 |---|---|---|---|---|---|
-| DRC cases | U(5.0, 9.0) | U(0.70, 1.00) | U(0.10, 0.22) | U(14, 42) | U(0.06, 0.17) |
-| DRC deaths | U(7.0, 11.5) | U(0.80, 1.10) | U(0.14, 0.28) | U(14, 42) | U(0.08, 0.21) |
-| Uganda cases | U(4.5, 12.0) | U(0.55, 0.95) | U(0.02, 0.07) | U(12, 35) | U(0.03, 0.10) |
-| Uganda deaths | U(6.0, 13.5) | U(0.60, 1.00) | U(0.03, 0.09) | U(12, 35) | U(0.04, 0.13) |
+| DRC cases | U(5.0, 9.0) | U(0.70, 1.00) | U(0.10, 0.22) | U(14, 42) | U(0.08, 0.30) |
+| DRC deaths | U(7.0, 11.5) | U(0.80, 1.10) | U(0.14, 0.28) | U(14, 42) | U(0.10, 0.32) |
+| Uganda cases | U(4.5, 12.0) | U(0.55, 0.95) | U(0.02, 0.07) | U(12, 35) | U(0.03, 0.14) |
+| Uganda deaths | U(6.0, 13.5) | U(0.60, 1.00) | U(0.03, 0.09) | U(12, 35) | U(0.04, 0.18) |
 
 - `m` for DRC cases centres on **7 days**, straddling the 2018–19 DRC benchmark of a 6.0-day
   median alert-to-confirmed-report (NEJM) — faster now in Ituri/North Kivu because of the 16
@@ -223,8 +224,16 @@ re-derived from the medians of `u0` and `l_k` so that they hold exactly in the C
 - Deaths are slower and more dispersed than cases: fast for deaths of already-confirmed
   patients in ETCs, slow for community deaths awaiting post-mortem swab (swabbing of
   intercepted bodies ran 0–100 % day to day, 20–25 Jul) and probable-case reclassification.
-- `p_perm` is deliberately modest and is **not** the object of this estimate; it is separately
-  estimated. It enters only so that `still_unreported_+4` is a proper bridge.
+- `p_perm` is **not** the object of this estimate — it is separately estimated — and enters
+  only so that `still_unreported_+4` is a proper bridge. It is therefore given a wide,
+  right-shifted prior rather than a tight one, on independent in-repo evidence that permanent
+  loss for a *current-week* cohort is material: Ituri apparent test positivity 32.9–51.3 %
+  (WHO 37.9–63.3 %), far above any level compatible with adequate case-finding; 54.4 % of
+  validated suspects on 19 Jul detected only as community deaths, so mild/moderate cases are
+  largely invisible; 4 patient escapes/absconding in 24 h with ETC occupancy 87–129 %;
+  alert carry-overs never cleared in Haut-Uele (~40/day) and Tshopo (18–28/day); and the
+  precedent of the Mongbwalu retrospective review, which surfaced 45 community deaths that had
+  never been notified at all.
 
 ---
 
@@ -234,16 +243,18 @@ Medians with 90 % intervals (full quantiles in the CSV):
 
 | country | metric | `unreported_this_week` (h0) | late +1 | late +2 | late +3 | late +4 | `still_unreported_+4` |
 |---|---|---|---|---|---|---|---|
-| DRC | cases | **0.859** (0.794–0.919) | 0.346 | 0.154 | 0.090 | 0.060 | **0.208** (0.139–0.262) |
-| DRC | deaths | **0.910** (0.862–0.946) | 0.260 | 0.160 | 0.115 | 0.083 | **0.292** (0.219–0.351) |
-| Uganda | cases | **0.942** (0.865–0.983) | 0.384 | 0.254 | 0.113 | 0.056 | **0.135** (0.062–0.199) |
-| Uganda | deaths | **0.956** (0.902–0.988) | 0.310 | 0.254 | 0.134 | 0.072 | **0.187** (0.088–0.259) |
+| DRC | cases | **0.873** (0.807–0.929) | 0.317 | 0.141 | 0.082 | 0.055 | **0.278** (0.169–0.368) |
+| DRC | deaths | **0.917** (0.871–0.951) | 0.242 | 0.148 | 0.106 | 0.077 | **0.344** (0.248–0.430) |
+| Uganda | cases | **0.943** (0.868–0.983) | 0.377 | 0.248 | 0.111 | 0.054 | **0.153** (0.070–0.224) |
+| Uganda | deaths | **0.959** (0.903–0.988) | 0.300 | 0.246 | 0.129 | 0.070 | **0.214** (0.093–0.293) |
 
-Backfill speed: **DRC cases recover fastest** — 40 % of the missing fraction arrives in week +1
-and 58 % within two weeks; **DRC deaths drag** — only 29 % of the missing fraction arrives in
-+1 and 46 % within two weeks, with the largest residual at +4. **Uganda backfills fast once a
-case is detected** (68 % of the missing fraction within two weeks) with the smallest residual,
-because the bottleneck there is detection, not the reporting chain.
+Backfill speed (share **of the missing fraction** recovered): **Uganda cases fastest** — 40 %
+in week +1, 66 % within two weeks, smallest residual, because there the bottleneck is
+detection, not the reporting chain, and once a case is confirmed Kampala publishes quickly.
+**DRC cases** 36 % in +1 and 52 % within two weeks. **DRC deaths drag most** — 26 % in +1,
+43 % within two weeks, and the largest residual at +4, because death attribution needs the
+case confirmed first (INSP's standing footnote), community deaths need a post-mortem swab, and
+probable-case reclassification runs on a multi-week cycle.
 
 ### Implied counts (context only)
 
@@ -254,25 +265,28 @@ occurrence-week cohort reported in week *k*. With the de-dumped EW30 7-day-equiv
 
 | G | true EW30 cases | in-week reported | late +1…+4 | residual @ +4 |
 |---|---|---|---|---|
-| 1.10 | 794 | 112 | 517 | 165 |
-| **1.20** | **889** | **126** | **579** | **185** |
-| 1.30 | 980 | 139 | 638 | 204 |
+| 1.10 | 872 | 111 | 519 | 242 |
+| **1.20** | **977** | **124** | **581** | **272** |
+| 1.30 | 1 077 | 137 | 641 | 299 |
 
 | G | true EW30 deaths | in-week reported | late +1…+4 | residual @ +4 |
 |---|---|---|---|---|
-| 1.10 | 457 | 41 | 282 | 133 |
-| **1.20** | **524** | **47** | **324** | **153** |
-| 1.30 | 590 | 53 | 364 | 172 |
+| 1.10 | 493 | 41 | 283 | 170 |
+| **1.20** | **566** | **47** | **324** | **195** |
+| 1.30 | 637 | 53 | 365 | 219 |
 
-So roughly **550–650 EW30 cases and 300–360 EW30 deaths are expected to arrive as late reports
+So roughly **520–640 EW30 cases and 280–365 EW30 deaths are expected to arrive as late reports
 during 27 Jul – 23 Aug 2026** — mostly as ordinary daily confirmations attributed to earlier
 onset, plus one or more further provincial-database harmonisations of the 22 July type. Uganda:
 implied late counts ≈ 0, the cohort being almost certainly empty.
 
-Sanity check on the reconstruction: `R_EW30 = 889·0.141 + 741·0.346 + 617·0.154 + 514·0.090 +
-429·0.060 ≈ 550` ✓ (identity by construction, but it confirms that the low in-week
+Sanity check on the reconstruction (G = 1.20): `R_EW30 = 977·0.127 + 814·0.317 + 678·0.141 +
+565·0.082 + 471·0.055 ≈ 550` ✓ (identity by construction, but it confirms that the low in-week
 completeness is compatible with the observed report-date totals — most of what is reported
-during EW30 belongs to EW28–EW29 onsets).
+during EW30 belongs to EW28–EW29 onsets). The implied EW30 deaths/cases ratio of 566/977 = 58 %
+is high but tracks the reported series, whose de-dumped weekly ratio is already 275/550 = 50 %
+against a cumulative confirmed CFR of 1 405/3 200 = 43.9 %; the excess is the signature of
+post-mortem-dominated ascertainment, i.e. of the *permanent* case undercount, not of backfill.
 
 ---
 
@@ -349,8 +363,12 @@ All accessed 2026-07-28.
    case cohort from 794 to 980. This affects the context counts only, not the fractions.
 7. **`still_unreported_+4` is the bridge, not the permanent undercount.** It contains
    `p_perm` (never reported) *plus* the part of the delay tail beyond 4 weeks. Reported values
-   (DRC cases 0.208, DRC deaths 0.292, Uganda cases 0.135, Uganda deaths 0.187) should be read
-   as an **upper bound** on the separately estimated permanent undercount over this horizon.
+   (DRC cases 0.278, DRC deaths 0.344, Uganda cases 0.153, Uganda deaths 0.214) should be read
+   as an **upper bound** on the separately estimated permanent undercount *for this week's
+   cohort*. They are deliberately not comparable with an outbreak-cumulative undercount, which
+   is dominated by the far worse ascertainment of April–May 2026 (six weeks of undetected
+   transmission in Mongbwalu; 45 community deaths and 57 hospital deaths surfaced only by
+   retrospective record review) rather than by the current, much-strengthened system.
 
 ---
 
@@ -360,8 +378,8 @@ All accessed 2026-07-28.
   `late_report_fraction` + 4 × `still_unreported_fraction`); header matches the specification.
 - All fractions ∈ [0,1], 3 dp, no 0.000/1.000 values.
 - `lo90 ≤ lo50 ≤ median ≤ hi50 ≤ hi90` for every row.
-- Per (country, metric): `unreported_this_week ≈ Σ late_+k + still_+4` (max deviation 0.001,
-  rounding only); `still_+k = unreported_this_week − Σ_{j≤k} late_+j`; `still_unreported`
-  non-increasing in k.
+- Per (country, metric): `unreported_this_week = Σ late_+k + still_+4` and
+  `still_+k = unreported_this_week − Σ_{j≤k} late_+j` hold **exactly** at 3 dp;
+  `still_unreported` non-increasing in k.
 - Every outbreak figure traces to `data/processed/` or `data/*-summaries/`; every method or
   benchmark parameter carries a URL in §6.

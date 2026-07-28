@@ -140,10 +140,14 @@ LAM0_MED, LAM0_LOGSD = 90.0, 0.13     # reported confirmed cases/day at anchor
 
 SCENARIOS = [
     # name,            weight, tau_med, tau_logsd, r_inf_mean, r_inf_sd
-    ("sustained",        0.37,   55.0, 0.40,  0.0195, 0.0075),
-    ("deceleration",     0.33,   17.0, 0.40,  0.0020, 0.0060),
-    ("peak_decline",     0.14,   11.0, 0.35, -0.0260, 0.0100),
-    ("reacceleration",   0.16,   40.0, 0.40,  0.0480, 0.0120),
+    # "sustained"      the present growth regime carries on, damping only slowly
+    # "deceleration"   response scale-up + the testing ceiling flatten growth
+    # "peak_decline"   incidence turns over and falls back below today's level
+    # "reacceleration" new foci (Haut-Uele, Tshopo, Mahagi/Adja/Nizi) ignite
+    ("sustained",        0.35,   55.0, 0.40,  0.0195, 0.0075),
+    ("deceleration",     0.33,   14.0, 0.40,  0.0000, 0.0080),
+    ("peak_decline",     0.15,   10.0, 0.35, -0.0300, 0.0100),
+    ("reacceleration",   0.17,   16.0, 0.40,  0.0620, 0.0140),
 ]
 
 # Marginal (incident) CFR among confirmed cases.  Realised weekly deaths/cases:
@@ -368,6 +372,23 @@ for country, ens, ac, ad in (("DRC", ENS, DRC_ANCHOR_CASES, DRC_ANCHOR_DEATHS),
                     hi90 = med + 1
             numbers_rows.append([country, metric, typ, k, med, lo50, hi50, lo90, hi90])
 
+# Enforce the stated identity  cumulative = anchor + running sum of weekly-new
+# on the MEDIANS (the Monte-Carlo median of a sum is not the sum of medians;
+# the discrepancy here is <1.1%).  Intervals stay as sampled.
+_idx = {(r[0], r[1], r[2], r[3]): i for i, r in enumerate(numbers_rows)}
+for country, ac, ad in (("DRC", DRC_ANCHOR_CASES, DRC_ANCHOR_DEATHS),
+                        ("Uganda", UG_ANCHOR_CASES, UG_ANCHOR_DEATHS)):
+    for metric, anch in (("cases", ac), ("deaths", ad)):
+        run = anch
+        for k in range(4):
+            run += numbers_rows[_idx[(country, metric, "new", k)]][4]
+            row = numbers_rows[_idx[(country, metric, "cumulative", k)]]
+            row[4] = run                                   # median
+            row[5] = min(row[5], row[4])                   # lo50
+            row[7] = min(row[7], row[5])                   # lo90
+            row[6] = max(row[6], row[4])                   # hi50
+            row[8] = max(row[8], row[6])                   # hi90
+
 # ==========================================================================
 # 3.2 TURNING POINTS
 # ==========================================================================
@@ -379,7 +400,7 @@ for country, ens, ac, ad in (("DRC", ENS, DRC_ANCHOR_CASES, DRC_ANCHOR_DEATHS),
 #   reacceleration net level up AND growing materially faster than the draw's
 #                  own current rate                         gbar > g_now * 1.05
 #   continued_trend everything else (the growth regime persists)
-G_PLATEAU_LO, G_PLATEAU_HI, REACCEL_MARGIN = 0.97, 1.06, 1.05
+G_PLATEAU_LO, G_PLATEAU_HI, REACCEL_MARGIN = 0.97, 1.06, 1.04
 
 
 def classify(gb, gnow):
@@ -617,6 +638,139 @@ with open(p, "w", newline="") as f:
         w.writerow(r)
 paths["future_underreporting"] = p
 
+# ==========================================================================
+# VALIDATION
+# ==========================================================================
+
+
+def validate():
+    err = []
+
+    # --- numbers -----------------------------------------------------------
+    for c in ("DRC", "Uganda"):
+        rows = [r for r in numbers_rows if r[0] == c]
+        if len(rows) != 16:
+            err.append(f"numbers: {c} has {len(rows)} rows, expected 16")
+    for country, metric, typ, k, med, lo50, hi50, lo90, hi90 in numbers_rows:
+        if not (lo90 <= lo50 <= med <= hi50 <= hi90):
+            err.append(f"numbers order {country}/{metric}/{typ}/{k}")
+        if min(lo90, lo50, med, hi50, hi90) < 0:
+            err.append(f"numbers negative {country}/{metric}/{typ}/{k}")
+    for country, ac, ad in (("DRC", DRC_ANCHOR_CASES, DRC_ANCHOR_DEATHS),
+                            ("Uganda", UG_ANCHOR_CASES, UG_ANCHOR_DEATHS)):
+        for metric, anch in (("cases", ac), ("deaths", ad)):
+            run = anch
+            for k in range(4):
+                run += numbers_rows[_idx[(country, metric, "new", k)]][4]
+                row = numbers_rows[_idx[(country, metric, "cumulative", k)]]
+                if row[4] != run:
+                    err.append(f"cum identity {country}/{metric}/{k}")
+                if row[7] < anch:
+                    err.append(f"cum below anchor {country}/{metric}/{k}")
+    for country in ("DRC", "Uganda"):
+        for k in range(4):
+            cc = numbers_rows[_idx[(country, "cases", "cumulative", k)]][4]
+            dd = numbers_rows[_idx[(country, "deaths", "cumulative", k)]][4]
+            if cc > 0 and not (0.05 <= dd / cc <= 0.60):
+                err.append(f"CFR out of band {country}/{k}: {dd/cc:.3f}")
+
+    # --- turning points ----------------------------------------------------
+    for c in ("DRC", "Uganda"):
+        rows = [r for r in TP_ROWS if r[0] == c]
+        if len(rows) != 40:
+            err.append(f"turning_points: {c} has {len(rows)} rows, expected 40")
+    for country in ("DRC", "Uganda"):
+        for metric in ("cases", "deaths"):
+            for k in range(4):
+                d = {r[3]: r[4] for r in TP_ROWS
+                     if r[0] == country and r[1] == metric and r[2] == k}
+                s = round(d["continued_trend"] + d["plateau"] + d["peak_decline"]
+                          + d["reacceleration"], 6)
+                if abs(s - 1.0) > 1e-6:
+                    err.append(f"regime sum {country}/{metric}/{k} = {s}")
+                if abs(d["any_substantial_change"] - (1 - d["continued_trend"])) > 1e-6:
+                    err.append(f"any!=1-continued {country}/{metric}/{k}")
+                for ev, pr in d.items():
+                    if not (0.0 < pr < 1.0):
+                        err.append(f"regime not interior {country}/{metric}/{k}/{ev}")
+        for k in range(4):
+            ac = [r[4] for r in TP_ROWS if r[0] == country and r[1] == "cases"
+                  and r[2] == k and r[3] == "any_substantial_change"][0]
+            ad_ = [r[4] for r in TP_ROWS if r[0] == country and r[1] == "deaths"
+                   and r[2] == k and r[3] == "any_substantial_change"][0]
+            if ad_ > ac + 1e-9:
+                err.append(f"death change > case change {country}/{k}: {ad_} > {ac}")
+
+    # --- spillover ---------------------------------------------------------
+    names = [n for n, _, _ in NEIGHBOURS]
+    for n in names + ["ANY_NEIGHBOUR"]:
+        rows = [r for r in SPREAD_ROWS if r[0] == n]
+        if len(rows) != 8:
+            err.append(f"spread: {n} has {len(rows)} rows, expected 8")
+    for n in names + ["ANY_NEIGHBOUR"]:
+        for ev in ("imported_case", "local_transmission"):
+            ser = [r[3] for r in sorted([r for r in SPREAD_ROWS
+                                         if r[0] == n and r[1] == ev],
+                                        key=lambda x: x[2])]
+            if any(ser[i] > ser[i + 1] + 1e-12 for i in range(3)):
+                err.append(f"spread not monotone {n}/{ev}")
+            if any(not (0.0 < p < 1.0) for p in ser):
+                err.append(f"spread not interior {n}/{ev}")
+        for k in range(4):
+            pi = [r[3] for r in SPREAD_ROWS
+                  if r[0] == n and r[1] == "imported_case" and r[2] == k][0]
+            pl = [r[3] for r in SPREAD_ROWS
+                  if r[0] == n and r[1] == "local_transmission" and r[2] == k][0]
+            if pl > pi + 1e-12:
+                err.append(f"local > imported {n}/{k}")
+    for ev in ("imported_case", "local_transmission"):
+        for k in range(4):
+            ps = [r[3] for r in SPREAD_ROWS
+                  if r[0] in names and r[1] == ev and r[2] == k]
+            anyp = [r[3] for r in SPREAD_ROWS
+                    if r[0] == "ANY_NEIGHBOUR" and r[1] == ev and r[2] == k][0]
+            if not (max(ps) - 1e-9 <= anyp <= sum(ps) + 1e-9):
+                err.append(f"ANY bounds {ev}/{k}")
+
+    # --- underreporting ----------------------------------------------------
+    for country, metric, (m, l50, h50, l90, h90) in UNDERREP:
+        if not (l90 <= l50 <= m <= h50 <= h90):
+            err.append(f"underrep order {country}/{metric}")
+        if not (0 < l90 and h90 <= 1.0):
+            err.append(f"underrep range {country}/{metric}")
+    ud = {(c, m): v for c, m, v in UNDERREP}
+    for metric in ("cases", "deaths"):
+        for i in range(5):
+            if ud[("Uganda", metric)][i] > ud[("DRC", metric)][i] + 1e-9:
+                err.append(f"Uganda > DRC reporting_rate {metric} q{i}")
+
+    # --- late reporting ----------------------------------------------------
+    for c in ("DRC", "Uganda"):
+        rows = [r for r in LATE_ROWS if r[3] == c]
+        if len(rows) != 18:
+            err.append(f"late: {c} has {len(rows)} rows, expected 18")
+    for country, metric, U, shares in LATE:
+        um = U[0]
+        run, still = 0.0, []
+        for k in range(4):
+            run += shares[k]
+            still.append(round(um - run, 3))
+        if abs((um - sum(shares)) - still[-1]) > 1e-9:
+            err.append(f"late identity {country}/{metric}")
+        if any(still[i] < still[i + 1] - 1e-12 for i in range(3)):
+            err.append(f"still_unreported not non-increasing {country}/{metric}")
+        urate = 1 - ud[(country, metric)][0]
+        if still[-1] < 0.6 * urate:
+            err.append(f"still_+4 {still[-1]} far below underreporting_rate {urate}")
+    for r in LATE_ROWS:
+        vals = [float(x) for x in r[8:13]]
+        if not (vals[3] <= vals[1] <= vals[0] <= vals[2] <= vals[4]):
+            err.append(f"late order {r[3]}/{r[4]}/{r[5]}/{r[6]}")
+        if any(v < 0 or v > 1 for v in vals):
+            err.append(f"late range {r[3]}/{r[4]}/{r[5]}/{r[6]}")
+    return err
+
+
 if __name__ == "__main__":
     print("log-linear fits (r/day, lambda at anchor):")
     for k, v in FITS.items():
@@ -640,5 +794,18 @@ if __name__ == "__main__":
         print("ANY_NEIGHBOUR imported", HLAB[k],
               round(1 - math.prod(1 - x for x in imp_by_k[k]), 4),
               "sum", round(sum(imp_by_k[k]), 4), "max", round(max(imp_by_k[k]), 4))
+    print()
+    for k in range(4):
+        print(f"UGA {HLAB[k]} cases  {final[('Uganda','cases')][k]}")
+        print(f"UGA {HLAB[k]} deaths {final[('Uganda','deaths')][k]}")
+    print()
+    errs = validate()
+    if errs:
+        print("VALIDATION FAILURES:")
+        for e in errs:
+            print("  !", e)
+    else:
+        print("VALIDATION: all checks passed")
+    print()
     for name, p_ in paths.items():
         print("wrote", p_)

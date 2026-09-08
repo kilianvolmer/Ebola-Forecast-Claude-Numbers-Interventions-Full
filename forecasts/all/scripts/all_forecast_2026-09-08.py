@@ -530,16 +530,27 @@ for ctry in ("DRC", "Uganda"):
         recov = (1.0 - phi) * rho_med
         shape = [w * recov for w in SHAPE_W[(ctry, metric)]]
         assert abs(sum(shape) - recov) < 1e-9
-        s_q = [MQ[i] * rho_q[i] / rho_med for i in range(5)]
-        perm_q = [1.0 - rho_q[i] for i in range(5)]
-        u0 = sorted(min(perm_q[i] + recov * s_q[i], CAP_FRAC) for i in range(5))
+        perm_q = [min(1.0 - rho_q[i], CAP_FRAC) for i in range(5)]
+        # The 0.940 ceiling is imposed on the SHARED SCALE, not on
+        # unreported_this_week alone: capping the total while leaving its
+        # components uncapped broke u0 = sum(late) + still_+4 at Uganda's 95th
+        # percentile (found by validate_2026-09-08.py).  Capping s_q keeps all
+        # three quantities built from one number, so the identities hold
+        # exactly at all five quantiles.
+        s_q = []
+        for i in range(5):
+            s = MQ[i] * rho_q[i] / rho_med
+            if recov > 0:
+                s = min(s, (CAP_FRAC - perm_q[i]) / recov)
+            s_q.append(max(s, 0.0))
+        u0 = sorted(perm_q[i] + recov * s_q[i] for i in range(5))
         rows = [("unreported_this_week", 0, CURRENT_WEEK_ENDING, u0)]
         for k in range(4):
-            late = sorted(min(shape[k] * s_q[i], CAP_FRAC) for i in range(5))
+            late = sorted(shape[k] * s_q[i] for i in range(5))
             rows.append(("late_report_fraction", k + 1, LR_HORIZ[k][1], late))
         for k in range(4):
-            still = sorted(min(max(perm_q[i] + s_q[i] * (recov - sum(shape[:k + 1])), 0.0),
-                               CAP_FRAC) for i in range(5))
+            still = sorted(max(perm_q[i] + s_q[i] * (recov - sum(shape[:k + 1])), 0.0)
+                           for i in range(5))
             rows.append(("still_unreported_fraction", k + 1, LR_HORIZ[k][1], still))
         for qty, h, hwe, asc in rows:
             hlab = "0" if h == 0 else f"+{h}"

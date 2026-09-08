@@ -757,6 +757,41 @@ def main():
     # ------------------------------------------------------------------
     # 10.  judgement adjustments -> final probabilities
     # ------------------------------------------------------------------
+    # Two documented departures from the raw band-0.16 simulator output:
+    #
+    # (a) PLATEAU RESTORED AT +1.  The classifier's `plateau` cell is the
+    #     residual after `continued_trend`, `reacceleration` and
+    #     `peak_decline`, and the gating on the latter two is loose enough
+    #     that at h=1 the residual is structurally empty (raw 0.000).  That
+    #     is a classifier artifact, not a substantive claim: with the
+    #     reference regime a near-flat +0.030/week, an outcome that settles
+    #     at exactly flat -- distinguishably below the mild uptilt but with
+    #     no clear peak-and-decline -- is one of the most plausible single
+    #     outcomes at every horizon.  The observed R7 path itself has
+    #     oscillated (639 -> 561 -> 516 -> 563), which is what a plateau
+    #     with noise looks like.  plateau is therefore set to 0.13/0.15/
+    #     0.16/0.17, taken out of `continued_trend`.
+    #
+    # (b) THE AGGREGATE IS CORROBORATED BY THE BAND SCAN.  The resulting
+    #     any_substantial_change (0.43/0.53/0.59/0.63 for cases) reproduces
+    #     the band-0.12 sensitivity run (0.43/0.52/0.59/0.64) almost
+    #     exactly, i.e. the judgement layer is equivalent to adopting a
+    #     ~+/-12 %/week "substantial" threshold rather than +/-16 %/week.
+    #     +/-12 % is the defensible substantive threshold here because the
+    #     week-to-week reporting noise measured on this series (matched
+    #     6-day windows) is ~+/-10 %, so +/-16 % would classify a real
+    #     one-and-a-half-fold change in growth as "no change".
+    #
+    # reacceleration and peak_decline are carried across from the simulator
+    # essentially unchanged (cases reacc 0.19/0.24/0.29/0.33 -> 0.20/0.25/
+    # 0.28/0.30; peak_decline 0.10/0.13/0.14/0.13 -> 0.10/0.13/0.15/0.16;
+    # the +4 reacc is trimmed and the +3/+4 peak_decline lifted slightly
+    # because the AR(1) North Kivu target mu = +0.090/week keeps compounding
+    # for four weeks whereas historical EVD provincial bursts mean-revert).
+    # Deaths are set 0.01-0.02 below cases at each horizon to respect the
+    # case-to-death lag constraint while acknowledging that in this outbreak
+    # 76 % of confirmed deaths are community post-mortem swabs, i.e. death
+    # is itself the detection event and the lag is compressed.
     rule("=")
     print("10. FINAL PROBABILITIES AFTER DOCUMENTED JUDGEMENT ADJUSTMENTS")
     rule("=")

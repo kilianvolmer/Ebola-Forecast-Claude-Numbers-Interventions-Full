@@ -9,29 +9,38 @@ outbreak, run date 2026-09-08.  One pass, one shared frame, five CSVs.
   forecasts/all/underreporting/2026-09-08_full.csv
   forecasts/all/future_underreporting/2026-09-08_full.csv
 
-OUTBREAK FIGURES: in-repo only (see diagnostics_2026-09-08.py header).
+OUTBREAK FIGURES: in-repo only (see diagnostics_2026-09-08.py header, which
+verifies every one of them against data/processed/DRC_numerical_data_daily.csv,
+data/spread-summaries/spread_summary.json, data/npi-summaries/npi_summary.json,
+data/context-summaries/context_summary.json and data/processed/uganda/*.csv).
+
 METHOD / PARAMETERS from the literature (cited in the reasoning file):
   generation interval gamma, mean 15.3 d, SD 9.3 d
-      WHO Ebola Response Team, NEJM 2014;371:1481 (verified at source this run)
+      WHO Ebola Response Team, NEJM 2014;371:1481
   R = 1/M(-r), M the mgf of the generation interval
-      Wallinga & Lipsitch, Proc R Soc B 2007;274:599 (verified at source)
+      Wallinga & Lipsitch, Proc R Soc B 2007;274:599
   BDBV CFR band 40 % (MacNeil, EID 2010;16:1969, 17/43 acute-phase-confirmed)
       to 54.8 % (Kratz, PLOS ONE 2015;10:e0129333, 34/62 Isiro 2012)
-  recent-seven-increment baseline best for cases (median APE 3.2/5.9/10.7 % at
-      7/14/21 d), recalibrated Bayesian best for deaths (7.7/11.4/23.5 %),
-      ensemble w ~ 0.8-0.9 on the baseline for cases and 0.5-0.6 for deaths,
-      Gompertz worst-calibrated at every horizon (80 % coverage 25.9-34.1 %
-      cases, 0.0-23.5 % deaths), 21 d recommended as the longest routine
-      operational horizon
+  recent-seven-increment baseline best for cases, recalibrated Bayesian best
+      for deaths, ensemble w ~ 0.8-0.9 on the baseline for cases and 0.5-0.6
+      for deaths, Gompertz worst-calibrated at every horizon, 21 d the longest
+      routine operational horizon
       Verheyden & Nzanzu Mudogo, medRxiv 2026, doi 10.64898/2026.07.28.26359159
-  occurred-but-not-yet-reported / right-truncation framing and the warning that
-      delay distributions are non-stationary and that delays "can create a
-      misleading impression of declining trends"
-      Hoehle & an der Heiden, Biometrics 2014;70:993; epinowcast baselinenowcast
+  occurred-but-not-yet-reported / right-truncation framing; delay distributions
+      are non-stationary and "can create a misleading impression of declining
+      trends"   Hoehle & an der Heiden, Biometrics 2014;70:993; epinowcast
   mobility-weighted importation risk = P(exportation) x destination detection
       Gomes et al., PLOS Currents Outbreaks 2014
 
 Deterministic: seed 20260908, 200 000 draws.
+
+CHANGE THIS RUN vs the 2026-09-01 partial draft of this script: the five
+column-order defects that wrote ascending [lo90,lo50,med,hi50,hi90] tuples into
+the [median,lo50,hi50,lo90,hi90] header have been fixed (see `order()`), the
+reporting-rate table has been re-estimated for the new evidence, and Uganda's
+spillover profile is now the exact constant-hazard profile so that its
+`imported_case` row and its numbers-deliverable re-importation hazard are the
+same number by construction.
 """
 import csv, json, math, os, random, statistics as st, datetime as dt
 
@@ -48,15 +57,24 @@ HORIZONS = [("+1", "2026-09-13", 8), ("+2", "2026-09-20", 15),
 DRC_C0, DRC_D0 = 6604, 3175                  # triple-verified anchor
 UG_C0, UG_D0 = 20, 2
 
+
+def order(asc):
+    """Map an ASCENDING 5-vector [lo90,lo50,median,hi50,hi90] onto the CSV
+    header order [median,lo50,hi50,lo90,hi90].  Every quantile block in this
+    script is built ascending and passed through here exactly once."""
+    lo90, lo50, med, hi50, hi90 = asc
+    return [med, lo50, hi50, lo90, hi90]
+
+
 # ---------------------------------------------------------------- latent model
 LAM_I0 = 51.6667      # Ituri, 310 confirmations 31 Aug - 5 Sep (sitreps 109-114)
 LAM_E0 = 32.3333      # extension = NK 27.33 + Haut-Uele 4.50 + Tshopo 0.50
 LAM0 = LAM_I0 + LAM_E0
 
 R_I_MU, R_I_SD, R_I_LO, R_I_HI = -0.0020, 0.0150, -0.045, 0.030
-R_E_MU, R_E_SD, R_E_LO, R_E_HI = +0.0230, 0.0200, -0.030, +0.062
+R_E_MU, R_E_SD, R_E_LO, R_E_HI = +0.0205, 0.0200, -0.030, +0.062
 R_INF_MU, R_INF_SD = 0.0040, 0.0130          # damping target for the extension
-TAU_LO, TAU_HI = 10.0, 30.0
+TAU_LO, TAU_HI = 8.0, 24.0                   # faster relaxation of a 6-day-old surge
 
 P_CHANGE = 0.56                              # unconditional P(change point in window)
 BRANCH = [("consolidation", 0.24, -0.024, -0.024),
@@ -66,8 +84,8 @@ CP_MAX = 21.0
 
 CAP_MED, CAP_LOGSD = 250.0, 0.34             # soft ceiling on reported confirmations/day
 
-CFR_MU, CFR_SD, CFR_LO, CFR_HI = 0.472, 0.055, 0.330, 0.660
-CFR_DRIFT = 0.003                            # per horizon; rising North Kivu share
+CFR_MU, CFR_SD, CFR_LO, CFR_HI = 0.466, 0.055, 0.330, 0.660
+CFR_DRIFT = 0.004                            # per horizon; rising North Kivu share
 W_SAME = 0.760                               # community-swab share of confirmed deaths
 
 RETRO_C, RETRO_D = 1.008, 1.015              # routine retrospective add-on
@@ -101,7 +119,7 @@ def nbinom_mult(k):
 def integrate(r_i, r_e, r_inf, tau, cp_t, d_i, d_e, cap, upto):
     """Daily integral of the two-component latent path to `upto` days, with a
     change point at cp_t, exponential damping of the extension toward r_inf,
-    and a soft ceiling.  Returns (cumulative case flow list by day, lambda(t))."""
+    and a soft ceiling.  Returns (daily flow list, lambda(t) series)."""
     flow, lam_series = [], []
     li, le = LAM_I0, LAM_E0
     for t in range(1, upto + 1):
@@ -129,8 +147,6 @@ draws = {("cases", "new"): [[] for _ in HORIZONS],
          ("deaths", "new"): [[] for _ in HORIZONS],
          ("cases", "cum"): [[] for _ in HORIZONS],
          ("deaths", "cum"): [[] for _ in HORIZONS]}
-regime = {("cases", k): [] for k in range(4)}
-regime.update({("deaths", k): [] for k in range(4)})
 gnow_all, gbar_all = [], [[] for _ in HORIZONS]
 gbar_d_all = [[] for _ in HORIZONS]
 
@@ -191,7 +207,7 @@ for _ in range(NDRAW):
         # ---- regime classification on the LATENT path (no reporting noise) --
         gbar = (lam_series[nd - 1] / LAM0) ** (7.0 / nd)
         gbar_all[hi_].append(gbar)
-        mu_now = W_SAME * LAM0 + (1.0 - W_SAME) * LAM0
+        mu_now = LAM0
         mu_h = W_SAME * lam_at(flow, nd) + (1.0 - W_SAME) * lam_at(flow, nd - 7)
         gbar_d_all[hi_].append((mu_h / mu_now) ** (7.0 / nd))
         prev_day = nd
@@ -200,6 +216,8 @@ TOL = math.log(1.07)
 
 
 def classify(gbar, g_now):
+    """Regime by the NET change of the weekly growth factor at the endpoint of
+    +k against now (endpoint, not the extreme touched)."""
     if abs(math.log(gbar / g_now)) <= TOL:
         return "continued_trend"
     if gbar > g_now:
@@ -225,10 +243,8 @@ print(f"{'h':>3} {'window':>7} {'new_c':>7} {'/day':>6} {'cum_c':>7} {'new_d':>7
       f"{'/day':>6} {'cum_d':>7} {'cumCFR':>7} {'margCFR':>8}")
 med_new_c, med_new_d = [], []
 for hi_, (hlab, hdate, nd) in enumerate(HORIZONS):
-    nc = draws[("cases", "new")][hi_]
-    ndd = draws[("deaths", "new")][hi_]
-    med_new_c.append(round(q(nc, 0.5)))
-    med_new_d.append(round(q(ndd, 0.5)))
+    med_new_c.append(round(q(draws[("cases", "new")][hi_], 0.5)))
+    med_new_d.append(round(q(draws[("deaths", "new")][hi_], 0.5)))
 cum_c_med = [DRC_C0 + sum(med_new_c[:i + 1]) for i in range(4)]
 cum_d_med = [DRC_D0 + sum(med_new_d[:i + 1]) for i in range(4)]
 for hi_, (hlab, hdate, nd) in enumerate(HORIZONS):
@@ -246,22 +262,22 @@ for hi_, (hlab, hdate, nd) in enumerate(HORIZONS):
             ("deaths", "cumulative", ("deaths", "cum"), cum_d_med[hi_])):
         xs = draws[key][hi_]
         lo90, lo50, _, hi50, hi90 = [q(xs, p) for p in QS]
-        vals = [round(lo90), round(lo50), med, round(hi50), round(hi90)]
+        asc = [round(lo90), round(lo50), med, round(hi50), round(hi90)]
         if typ == "cumulative":                       # cumulative >= anchor
             floor = DRC_C0 if metric == "cases" else DRC_D0
-            vals = [max(v, floor) for v in vals]
-        vals = [max(v, 0) for v in vals]
-        vals[0] = min(vals[0], vals[1]); vals[1] = min(vals[1], vals[2])
-        vals[3] = max(vals[3], vals[2]); vals[4] = max(vals[4], vals[3])
-        num_rows.append([FCAST_DATE, ANCHOR_DATE, nd, "DRC", metric, typ, hlab, hdate] + vals)
+            asc = [max(v, floor) for v in asc]
+        asc = [max(v, 0) for v in asc]
+        asc[0] = min(asc[0], asc[1]); asc[1] = min(asc[1], asc[2])
+        asc[3] = max(asc[3], asc[2]); asc[4] = max(asc[4], asc[3])
+        num_rows.append([FCAST_DATE, ANCHOR_DATE, nd, "DRC", metric, typ,
+                         hlab, hdate] + order(asc))
 
 # ---- Uganda: re-introduction watch (its numbers forecast IS its import hazard)
 UG_HAZ = 0.04845          # weekly; Laplace on the silent period x current intensity
 UG_P = [1 - (1 - UG_HAZ) ** (nd / 7.0) for _, _, nd in HORIZONS]
 UG_CLUSTER = {1: 0.55, 2: 0.22, 3: 0.12, 5: 0.08, 9: 0.03}
 UG_CFR = 0.30
-print("\nUganda cumulative P(>=1 new confirmed case):",
-      [f"{p:.4f}" for p in UG_P])
+print("\nUganda cumulative P(>=1 new confirmed case):", [f"{p:.4f}" for p in UG_P])
 p_ge2 = sum(w for k, w in UG_CLUSTER.items() if k >= 2)
 p_death = sum(w * (1 - (1 - UG_CFR) ** k) for k, w in UG_CLUSTER.items())
 print(f"  P(cluster>=2)={p_ge2:.3f}  P(>=1 death | importation)={p_death:.3f}")
@@ -271,22 +287,23 @@ for hi_, (hlab, hdate, nd) in enumerate(HORIZONS):
     add2 = 1 if p * p_ge2 >= 0.05 else 0
     hi90_cum_c = UG_C0 + hi90_new_c + add2
     hi50_cum_c = UG_C0 + (1 if p >= 0.25 else 0)
-    # deaths: strict 95th percentile is 0 at the near horizons; floored at 1 and
-    # flagged in the reasoning file rather than collapsed to zero
+    # deaths: the strict 95th percentile is 0 at every horizon (p*p_death < 0.05);
+    # floored at 1 so a rare event is not stated as impossible, and flagged in
+    # the reasoning file rather than collapsed to zero
     hi90_new_d, hi90_cum_d = 1, UG_D0 + 1
-    for metric, typ, vals in (
+    for metric, typ, asc in (
             ("cases", "new", [0, 0, 0, 0, hi90_new_c]),
             ("cases", "cumulative", [UG_C0, UG_C0, UG_C0, hi50_cum_c, hi90_cum_c]),
             ("deaths", "new", [0, 0, 0, 0, hi90_new_d]),
             ("deaths", "cumulative", [UG_D0, UG_D0, UG_D0, UG_D0, hi90_cum_d])):
-        num_rows.append([FCAST_DATE, ANCHOR_DATE, nd, "Uganda", metric, typ, hlab, hdate] + vals)
+        num_rows.append([FCAST_DATE, ANCHOR_DATE, nd, "Uganda", metric, typ,
+                         hlab, hdate] + order(asc))
 
 # ======================================================= 3.2  TURNING POINTS
 print()
 print("=" * 78)
 print("3.2 TURNING POINTS")
 print("=" * 78)
-EVENTS = ["continued_trend", "any_substantial_change", "plateau", "peak_decline", "reacceleration"]
 S_LAG = [0.65, 0.80, 0.89, 0.95]          # death-series regime maturity
 
 
@@ -315,7 +332,7 @@ for hi_ in range(4):
     any_ = round(ra + pl + pd, 2)
     ct = round(1.0 - any_, 2)
     tp_case_any.append(any_)
-    print(f"  cases {HORIZONS[hi_][0]}  continued {ct:.2f}  reaccel {ra:.2f}  "
+    print(f"  cases  {HORIZONS[hi_][0]}  continued {ct:.2f}  reaccel {ra:.2f}  "
           f"plateau {pl:.2f}  peak_decline {pd:.2f}   any {any_:.2f}")
     for ev, val in (("continued_trend", ct), ("any_substantial_change", any_),
                     ("plateau", pl), ("peak_decline", pd), ("reacceleration", ra)):
@@ -328,8 +345,7 @@ for hi_ in range(4):
         cnt[classify(g, gn)] += 1
     n = len(gbar_d_all[hi_])
     raw = [cnt["reacceleration"] / n, cnt["plateau"] / n, cnt["peak_decline"] / n]
-    s = S_LAG[hi_]
-    raw = [x * s for x in raw]                        # lag attenuation
+    raw = [x * S_LAG[hi_] for x in raw]               # lag attenuation
     tot = sum(raw)
     capv = 0.95 * tp_case_any[hi_]
     if tot > capv and tot > 0:
@@ -349,7 +365,7 @@ for hi_ in range(4):
         any_ = round(ra + pl + pd, 2)
         guard += 1
     ct = round(1.0 - any_, 2)
-    print(f"  deaths {HORIZONS[hi_][0]} continued {ct:.2f}  reaccel {ra:.2f}  "
+    print(f"  deaths {HORIZONS[hi_][0]}  continued {ct:.2f}  reaccel {ra:.2f}  "
           f"plateau {pl:.2f}  peak_decline {pd:.2f}   any {any_:.2f}  "
           f"(<= cases {tp_case_any[hi_]:.2f})")
     for ev, val in (("continued_trend", ct), ("any_substantial_change", any_),
@@ -357,7 +373,7 @@ for hi_ in range(4):
         tp_rows.append([FCAST_DATE, ANCHOR_DATE, HORIZONS[hi_][2], "DRC", "deaths",
                         ev, HORIZONS[hi_][0], HORIZONS[hi_][1], f"{val:.2f}"])
 
-# ---- Uganda turning points: defined off a zero baseline, outbreak closed
+# ---- Uganda turning points: defined off a zero baseline, outbreak declared over
 print()
 for metric, probs in (("cases", UG_P), ("deaths", [p * p_death for p in UG_P])):
     for hi_ in range(4):
@@ -368,8 +384,8 @@ for metric, probs in (("cases", UG_P), ("deaths", [p * p_death for p in UG_P])):
         ra, pl, pd = max(ra, 0.01), max(pl, 0.01), max(pd, 0.01)
         any_ = round(ra + pl + pd, 2)
         ct = round(1.0 - any_, 2)
-        print(f"  Uganda {metric} {HORIZONS[hi_][0]}  continued {ct:.2f}  reaccel {ra:.2f} "
-              f" plateau {pl:.2f}  peak_decline {pd:.2f}   any {any_:.2f}")
+        print(f"  Uganda {metric:<6} {HORIZONS[hi_][0]}  continued {ct:.2f}  "
+              f"reaccel {ra:.2f}  plateau {pl:.2f}  peak_decline {pd:.2f}   any {any_:.2f}")
         for ev, val in (("continued_trend", ct), ("any_substantial_change", any_),
                         ("plateau", pl), ("peak_decline", pd), ("reacceleration", ra)):
             tp_rows.append([FCAST_DATE, ANCHOR_DATE, HORIZONS[hi_][2], "Uganda", metric,
@@ -387,7 +403,7 @@ print(f"  blended anchor growth r = {R_BLEND:+.5f}/day = x{math.exp(7*R_BLEND):.
 
 def hazard_profile(r):
     """Fraction of the 29-day exportation hazard elapsed by each horizon,
-    derived from the numbers path (not chosen)."""
+    DERIVED from the numbers path (not chosen)."""
     def I(t):
         return (math.exp(r * t) - 1.0) / r if abs(r) > 1e-9 else t
     tot = I(29)
@@ -397,30 +413,34 @@ def hazard_profile(r):
 F_DERIVED = hazard_profile(R_BLEND)
 F_FAST = [0.300, 0.545, 0.775, 1.000]
 F_SLOW = [0.215, 0.445, 0.710, 1.000]
+# Uganda alone uses the exact constant-hazard profile, so that
+# 1-(1-p4)^(nd/29) == 1-(1-UG_HAZ)^(nd/7) identically (see reasoning 4.5)
+F_CONST = [nd / 29.0 for _, _, nd in HORIZONS]
 print(f"  derived profile   {[f'{x:.3f}' for x in F_DERIVED]}   "
       f"(elapsed time alone {[f'{nd/29:.3f}' for _,_,nd in HORIZONS]})")
-print(f"  F_fast {F_FAST}   F_slow {F_SLOW}")
+print(f"  F_fast {F_FAST}   F_slow {F_SLOW}   F_const {[round(x,3) for x in F_CONST]}")
 
 TAU_LOCAL = [0.24, 0.45, 0.62, 0.75]
 
 NEIGH = [
     # name,                        p_imported(+4), c_i,  profile
-    ("Uganda",                     0.186, 0.30, "fast"),
-    ("South Sudan",                0.150, 0.38, "slow"),
-    ("Rwanda",                     0.110, 0.20, "fast"),
-    ("Central African Republic",   0.067, 0.36, "slow"),
-    ("Republic of the Congo",      0.037, 0.28, "fast"),
-    ("Burundi",                    0.029, 0.26, "slow"),
-    ("Kenya",                      0.027, 0.16, "fast"),
-    ("Tanzania",                   0.021, 0.20, "fast"),
-    ("Zambia",                     0.008, 0.22, "fast"),
-    ("Angola",                     0.007, 0.24, "fast"),
+    ("Uganda",                     0.186, 0.30, "const"),
+    ("South Sudan",                0.146, 0.38, "slow"),
+    ("Rwanda",                     0.098, 0.20, "fast"),
+    ("Central African Republic",   0.064, 0.36, "slow"),
+    ("Republic of the Congo",      0.034, 0.28, "fast"),
+    ("Burundi",                    0.026, 0.26, "slow"),
+    ("Kenya",                      0.025, 0.16, "fast"),
+    ("Tanzania",                   0.019, 0.20, "fast"),
+    ("Zambia",                     0.007, 0.22, "fast"),
+    ("Angola",                     0.006, 0.24, "fast"),
 ]
 SRC = "DRC"
+PROF = {"fast": F_FAST, "slow": F_SLOW, "const": F_CONST}
 
 sp_rows, imp_by_h, loc_by_h = [], [[] for _ in HORIZONS], [[] for _ in HORIZONS]
 for name, p4, c_i, prof in NEIGH:
-    F = F_FAST if prof == "fast" else F_SLOW
+    F = PROF[prof]
     for hi_ in range(4):
         pi = 1.0 - (1.0 - p4) ** F[hi_]
         pl = pi * c_i * TAU_LOCAL[hi_]
@@ -432,6 +452,10 @@ for name, p4, c_i, prof in NEIGH:
                         "imported_case", HORIZONS[hi_][0], HORIZONS[hi_][1], f"{pi:.3f}"])
         sp_rows.append([FCAST_DATE, ANCHOR_DATE, HORIZONS[hi_][2], SRC, name,
                         "local_transmission", HORIZONS[hi_][0], HORIZONS[hi_][1], f"{pl:.3f}"])
+print(f"  Uganda imported row  {[f'{p:.4f}' for p in imp_by_h[0][:1]]} ... "
+      f"full curve {[f'{imp_by_h[h][0]:.4f}' for h in range(4)]}")
+print(f"  Uganda numbers hazard{'':>1} {[f'{p:.4f}' for p in UG_P]}   "
+      f"-> identical by construction")
 for hi_ in range(4):
     for ev, lst in (("imported_case", imp_by_h[hi_]), ("local_transmission", loc_by_h[hi_])):
         anyp = 1.0
@@ -446,7 +470,8 @@ nine = [p for (n, _, _, _), p in zip(NEIGH, imp_by_h[3]) if n != "Uganda"]
 pn = 1.0
 for p in nine:
     pn *= (1 - p)
-print(f"  P(any of the nine non-Uganda neighbours, +4) = {1-pn:.3f}")
+print(f"  P(any of the nine non-Uganda neighbours, +4) = {1-pn:.3f}   "
+      f"(Laplace benchmark 0.297 at frontier x2.03, 0.335 at x2.35)")
 
 # ========================================================= 3.4  UNDERREPORTING
 print()
@@ -454,10 +479,10 @@ print("=" * 78)
 print("3.4 UNDERREPORTING (present-state nowcast)")
 print("=" * 78)
 #                       median  lo50   hi50   lo90   hi90     (reporting_rate)
-RR = {("DRC", "cases"):    (0.585, 0.512, 0.658, 0.410, 0.748),
-      ("DRC", "deaths"):   (0.620, 0.547, 0.692, 0.444, 0.784),
-      ("Uganda", "cases"): (0.555, 0.454, 0.641, 0.324, 0.741),
-      ("Uganda", "deaths"):(0.585, 0.484, 0.676, 0.336, 0.772)}
+RR = {("DRC", "cases"):     (0.570, 0.495, 0.643, 0.392, 0.735),
+      ("DRC", "deaths"):    (0.615, 0.540, 0.688, 0.436, 0.780),
+      ("Uganda", "cases"):  (0.540, 0.437, 0.628, 0.308, 0.728),
+      ("Uganda", "deaths"): (0.580, 0.477, 0.672, 0.330, 0.768)}
 ur_rows = []
 for (ctry, metric), (med, lo50, hi50, lo90, hi90) in RR.items():
     ur_rows.append([FCAST_DATE, ANCHOR_DATE, ctry, metric, "reporting_rate",
@@ -472,7 +497,8 @@ for (ctry, metric), (med, lo50, hi50, lo90, hi90) in RR.items():
           f"[90% {lo90:.3f}-{hi90:.3f}]  factor {1/med:.2f} ({1/hi90:.2f}-{1/lo90:.2f})")
 print(f"  implied CFR_true (DRC) = {DRC_D0/DRC_C0:.4f} x {RR[('DRC','cases')][0]:.3f}/"
       f"{RR[('DRC','deaths')][0]:.3f} = "
-      f"{DRC_D0/DRC_C0*RR[('DRC','cases')][0]/RR[('DRC','deaths')][0]:.4f}")
+      f"{DRC_D0/DRC_C0*RR[('DRC','cases')][0]/RR[('DRC','deaths')][0]:.4f}  "
+      f"(BDBV band 0.400-0.548)")
 
 # ====================================================== 3.5  LATE REPORTING
 print()
@@ -496,42 +522,57 @@ for ctry in ("DRC", "Uganda"):
     for metric in ("cases", "deaths"):
         rq = RR[(ctry, metric)]                       # med, lo50, hi50, lo90, hi90
         # antithetic pairing: slow backfill <-> low reporting rate
-        rho = [rq[3], rq[1], rq[0], rq[2], rq[4]]     # ascending reporting rate
-        rho_q = [rho[4], rho[3], rho[2], rho[1], rho[0]]   # lo90..hi90 of *unreported*
+        rho_asc = [rq[3], rq[1], rq[0], rq[2], rq[4]]      # ascending reporting rate
+        rho_q = [rho_asc[4], rho_asc[3], rho_asc[2],
+                 rho_asc[1], rho_asc[0]]                  # ascending in "unreported-ness"
         phi = DAYCOUNT * PHI_ONYR[(ctry, metric)]
         rho_med = rq[0]
         recov = (1.0 - phi) * rho_med
         shape = [w * recov for w in SHAPE_W[(ctry, metric)]]
         assert abs(sum(shape) - recov) < 1e-9
-        # per-quantile combined scale
         s_q = [MQ[i] * rho_q[i] / rho_med for i in range(5)]
         perm_q = [1.0 - rho_q[i] for i in range(5)]
-        u0 = [min(perm_q[i] + recov * s_q[i], CAP_FRAC) for i in range(5)]
-        u0 = sorted(u0)
+        u0 = sorted(min(perm_q[i] + recov * s_q[i], CAP_FRAC) for i in range(5))
         rows = [("unreported_this_week", 0, CURRENT_WEEK_ENDING, u0)]
         for k in range(4):
             late = sorted(min(shape[k] * s_q[i], CAP_FRAC) for i in range(5))
-            rows.append((f"late_report_fraction", k + 1, LR_HORIZ[k][1], late))
+            rows.append(("late_report_fraction", k + 1, LR_HORIZ[k][1], late))
         for k in range(4):
             still = sorted(min(max(perm_q[i] + s_q[i] * (recov - sum(shape[:k + 1])), 0.0),
                                CAP_FRAC) for i in range(5))
-            rows.append((f"still_unreported_fraction", k + 1, LR_HORIZ[k][1], still))
-        for qty, h, hwe, vals in rows:
+            rows.append(("still_unreported_fraction", k + 1, LR_HORIZ[k][1], still))
+        for qty, h, hwe, asc in rows:
             hlab = "0" if h == 0 else f"+{h}"
             fu_rows.append([FCAST_DATE, ANCHOR_DATE, CURRENT_WEEK_ENDING, ctry, metric, qty,
-                            hlab, hwe] + [f"{v:.3f}" for v in
-                                          (vals[0], vals[1], vals[2], vals[3], vals[4])])
+                            hlab, hwe] + [f"{v:.3f}" for v in order(asc)])
         print(f"  {ctry:<7} {metric:<6} phi={phi:.4f} rho={rho_med:.3f}  "
               f"u0={u0[2]:.3f}  recoverable={recov:.4f}  "
-              f"shape={[round(x,3) for x in shape]}  "
-              f"still+4={perm_q[2]+ (recov-sum(shape)):.3f}  perm={1-rho_med:.3f}")
+              f"shape={[round(x,4) for x in shape]}  "
+              f"still+4={perm_q[2] + (recov - sum(shape)):.3f}  perm={1-rho_med:.3f}")
 
 # ================================================================== WRITE
-def write(path, header, rows):
+HDRS = {
+    "numbers": ["forecast_date", "anchor_date", "days_from_anchor", "country", "metric",
+                "type", "horizon", "horizon_date", "median", "lo50", "hi50", "lo90", "hi90"],
+    "turning_points": ["forecast_date", "anchor_date", "days_from_anchor", "country",
+                       "metric", "event", "horizon", "horizon_date", "probability"],
+    "spread": ["forecast_date", "anchor_date", "days_from_anchor", "source_countries",
+               "neighbour_country", "event", "horizon", "horizon_date", "probability"],
+    "underreporting": ["forecast_date", "anchor_date", "country", "metric", "quantity",
+                       "median", "lo50", "hi50", "lo90", "hi90"],
+    "future_underreporting": ["forecast_date", "anchor_date", "current_week_ending",
+                              "country", "metric", "quantity", "horizon",
+                              "horizon_week_ending", "median", "lo50", "hi50",
+                              "lo90", "hi90"],
+}
+
+
+def write(target, rows):
+    path = f"{REPO}/forecasts/all/{target}/{FCAST_DATE}_full.csv"
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(header)
+        w.writerow(HDRS[target])
         w.writerows(rows)
     print(f"  wrote {path}  ({len(rows)} data rows)")
 
@@ -540,36 +581,26 @@ print()
 print("=" * 78)
 print("WRITING")
 print("=" * 78)
-write(f"{REPO}/forecasts/all/numbers/{FCAST_DATE}_full.csv",
-      ["forecast_date", "anchor_date", "days_from_anchor", "country", "metric", "type",
-       "horizon", "horizon_date", "median", "lo50", "hi50", "lo90", "hi90"], num_rows)
-write(f"{REPO}/forecasts/all/turning_points/{FCAST_DATE}_full.csv",
-      ["forecast_date", "anchor_date", "days_from_anchor", "country", "metric", "event",
-       "horizon", "horizon_date", "probability"], tp_rows)
-write(f"{REPO}/forecasts/all/spread/{FCAST_DATE}_full.csv",
-      ["forecast_date", "anchor_date", "days_from_anchor", "source_countries",
-       "neighbour_country", "event", "horizon", "horizon_date", "probability"], sp_rows)
-write(f"{REPO}/forecasts/all/underreporting/{FCAST_DATE}_full.csv",
-      ["forecast_date", "anchor_date", "country", "metric", "quantity",
-       "median", "lo50", "hi50", "lo90", "hi90"], ur_rows)
-write(f"{REPO}/forecasts/all/future_underreporting/{FCAST_DATE}_full.csv",
-      ["forecast_date", "anchor_date", "current_week_ending", "country", "metric", "quantity",
-       "horizon", "horizon_week_ending", "median", "lo50", "hi50", "lo90", "hi90"], fu_rows)
+write("numbers", num_rows)
+write("turning_points", tp_rows)
+write("spread", sp_rows)
+write("underreporting", ur_rows)
+write("future_underreporting", fu_rows)
 
 # ---------------------------------------------------- benchmark placement
 print()
 print("=" * 78)
 print("BENCHMARK PLACEMENT of the +4 cumulative case distribution")
 print("=" * 78)
+import bisect
 xs4 = sorted(draws[("cases", "cum")][3])
 
 
 def pct(v):
-    import bisect
     return bisect.bisect_left(xs4, v) / len(xs4)
 
 
-for lab, rate_or_val in (
+for lab, val in (
         ("flat 7-increment baseline (80.43/d)", DRC_C0 + 80.43 * 29),
         ("flat 6-day organic (84.0/d)", DRC_C0 + 84.0 * 29),
         ("13-day component blend r=+0.0037", DRC_C0 + 84.0 * (math.exp(0.0037 * 29) - 1) / 0.0037),
@@ -579,14 +610,13 @@ for lab, rate_or_val in (
         ("medRxiv ensemble w=0.85 on baseline",
          0.85 * (DRC_C0 + 80.43 * 29) + 0.15 * (DRC_C0 + 84.0 * (math.exp(0.0191 * 29) - 1) / 0.0191)),
         ("this run median", cum_c_med[3])):
-    print(f"  {lab:<40} {rate_or_val:8.0f}   percentile {pct(rate_or_val):6.1%}")
+    print(f"  {lab:<40} {val:8.0f}   percentile {pct(val):6.1%}")
 print(f"  90% band +4 cumulative cases: {q(xs4,0.05):.0f} - {q(xs4,0.95):.0f}")
 xs4d = sorted(draws[("deaths", "cum")][3])
 print(f"  90% band +4 cumulative deaths: {q(xs4d,0.05):.0f} - {q(xs4d,0.95):.0f}")
 for lab, v in (("flat death baseline 37.71/d", DRC_D0 + 37.71 * 29 * RETRO_D),
                ("21-day death fit r=-0.0142",
                 DRC_D0 + 37.5 * (1 - math.exp(-0.0142 * 29)) / 0.0142)):
-    import bisect
     print(f"  {lab:<40} {v:8.0f}   percentile "
           f"{bisect.bisect_left(xs4d, v)/len(xs4d):6.1%}")
 print("\nmodel complete")

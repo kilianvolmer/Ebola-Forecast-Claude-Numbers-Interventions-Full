@@ -25,9 +25,15 @@ the reasoning file):
   Gardner & McKenzie, Management Science 1985              - damped trend, phi in [0.8,0.98]
   Wallinga & Lipsitch, Proc R Soc B 2007;274:599-604 (R = 1/M(-r)) with the gamma
       specialisation of Park SW et al., Epidemics 2019;27:12-18  - R_eff DIAGNOSTIC only
-  MacNeil A et al., Emerg Infect Dis 2010;16(12):1969-72   - BDBV Uganda 2007-08 CFR 40%
-  Kratz T et al., PLOS ONE 2015;10(6):e0129333             - BDBV Isiro 2012 CFR 54.8%
-      (50.0% among ETC patients)     -> historical BDBV sanity band 40%-54.8%
+  MacNeil A et al., Emerg Infect Dis 2010;16(12):1969-72   - BDBV Uganda 2007-08: ~40%
+      proportion of deaths among case-patients CONFIRMED by acute diagnostic specimens
+      (the right comparator here, as this forecast is of confirmed cases; the whole-
+      outbreak figure counting putative cases was 37/93 = 25%).  Verified 2026-09-08 at
+      wwwnc.cdc.gov/eid/article/16/12/10-0627_article
+  Kratz T et al., PLOS ONE 2015;10(6):e0129333             - BDBV Isiro 2012 aggregate
+      CFR 53.8% (28/52); 50.0% (9/18) among ETC-treated confirmed patients
+      (verified 2026-09-08 at pmc.ncbi.nlm.nih.gov/articles/PMC4479598/)
+                                     -> historical BDBV sanity band 40%-53.8%
   Emerg Infect Dis 2026;32(8) "Antibodies Cross-Reactive with Bundibugyo Virus in Ferrets
       Vaccinated with Ebola Virus Vaccine" - cross-protection NOT established
 
@@ -315,8 +321,13 @@ for b, c, k in weekly:
         adj.append((b, c - BACKLOG_C, k - BACKLOG_D))
     else:
         adj.append((b, c, k))
-chk("the 272/174 retrospective adjustment is applied to the week ending 2026-07-26",
-    adj[2][0] == BACKLOG_WEEK and adj[2][1] == 839 - 272)
+_bl = {b: (c, k) for b, c, k in adj}
+_raw = {b: (c, k) for b, c, k in weekly}
+chk("the 272/174 retrospective adjustment is applied to the week ending 2026-07-26 "
+    "and to no other week",
+    _raw[BACKLOG_WEEK] == (839, 470) and
+    _bl[BACKLOG_WEEK] == (839 - BACKLOG_C, 470 - BACKLOG_D) and
+    all(_bl[b] == _raw[b] for b, _, _ in weekly if b != BACKLOG_WEEK))
 
 print("\n3.1  weekly reported-new series (Mon-Sun weeks; adj = 22 July harmonisation removed)")
 print("  week ending    cases  deaths   adj.cases  adj.deaths   ratio    psi")
@@ -452,7 +463,12 @@ print(f"  (trailing 7 days 2026-08-30..09-05 contain each weekday exactly once: 
 # 3.4  Growth: top-down aggregate fits vs bottom-up provincial recomposition
 # ------------------------------------------------------------------------------------
 print("\n3.4  growth")
-wk_vals = [c for _, c, _ in adj][3:]          # w/e 08-02 .. 08-30 (5 backlog-adj values)
+# w/e 08-02 .. 08-30: the 5 clean weekly totals.  The two earliest weeks are dropped -
+# w/e 07-19 as the outbreak's early-ascertainment ramp, and w/e 07-26 because its value
+# is itself an estimate after the 272/174 backlog subtraction.  Located by DATE.
+FIT_FROM = date(2026, 8, 2)
+wk_vals = [c for b, c, _ in adj if b >= FIT_FROM]
+assert len(wk_vals) == 5, f"expected 5 clean weekly totals, got {len(wk_vals)}"
 def loglin(v):
     t = np.arange(len(v), dtype=float)
     y = np.log(np.array(v, float))
@@ -920,8 +936,8 @@ print("  implied cumulative CFR on the DRC median path: " +
       ", ".join(f"{100*x:.2f}%" for x in cfrs) +
       f"   (anchor {100*ANCHOR_DEATHS/ANCHOR_CASES:.2f}%)")
 chk(f"implied cumulative CFR inside the guard rail [{CFR_LO}, {CFR_HI}] and inside the "
-    "historical BDBV band 40%-54.8%",
-    all(CFR_LO <= x <= CFR_HI and 0.40 <= x <= 0.548 for x in cfrs))
+    "historical BDBV band 40%-53.8%",
+    all(CFR_LO <= x <= CFR_HI and 0.40 <= x <= 0.538 for x in cfrs))
 chk("DRC every 'new' median > 0 and the case path stays above the anchor",
     all(x > 0 for x in drc_new_c_med) and drc_cum_c_med[0] > ANCHOR_CASES)
 

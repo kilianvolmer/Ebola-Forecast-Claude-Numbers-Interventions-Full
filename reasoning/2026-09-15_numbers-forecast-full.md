@@ -4,7 +4,7 @@
 **Output CSV** `forecasts/numbers/2026-09-15_full.csv` — 32 rows, 16 per country
 **Script** `forecasts/numbers/2026-09-15_numbers_model.py` — deterministic (seed 20260915,
 400 000 Monte-Carlo draws), prints the whole derivation, scores the prior runs, and exits
-non-zero if any of its 50 integrity assertions and self-checks fails. Reproduce with:
+non-zero if any of its **66** integrity assertions and self-checks fails. Reproduce with:
 
 ```
 python3 forecasts/numbers/2026-09-15_numbers_model.py
@@ -20,7 +20,7 @@ Those are the sibling deliverables (`forecasts/spread/`, `forecasts/underreporti
 
 **Headline — the read changed this week.** The national curve has turned back up, and the
 reason is compositional rather than national: **Ituri is genuinely declining while North Kivu
-is genuinely growing at ~+45%/week**, and North Kivu has gone from 20% to 45% of weekly
+is genuinely growing at ~+45%/week**, and North Kivu has gone from 22% to 45% of weekly
 national confirmations in three weeks. DRC cumulative confirmed cases 7 200 → **10 022**
 (90% 9 076–11 625) and deaths 3 475 → **4 844** (90% 4 389–5 617) by 2026-10-11. Uganda's
 outbreak is closed; its rows are a re-introduction forecast with a median of zero and a small
@@ -234,7 +234,7 @@ Saturday-ending, DOW-neutral 7-day windows (new confirmed cases / deaths):
 Complete Mon–Sun totals agree: 540, 579, 640, 563, 516, **586** cases for the weeks ending
 2026-08-02 … 2026-09-06.
 
-**Level at the anchor.** Eleven independent reads (trailing 3/4/7/10/14/21/28-day means and
+**Level at the anchor.** Twelve independent reads (trailing 3/4/7/10/14/21/28-day means and
 Poisson GLM+DOW fits over 14/21/28/35/42 days) span **78.8 – 89.3 cases/day**, median 84.4.
 Adopted λ₀ = 596/7 = **85.14/day** — the model-free, DOW-neutral trailing-7 rate, inside the pool.
 
@@ -273,7 +273,8 @@ cumulatives in `spread_summary.json`:
 residual is national minus those three: 20 → 25 → 29 → 37, non-decreasing and small, and at
 2026-09-12 it reproduces INSP N°121's Tshopo 28 + Bas-Uélé 5 + South Kivu 3 + Sud Ubangi 1 = 37.)
 
-North Kivu's share of weekly national confirmations has gone **20% → 31% → 45% in three weeks**.
+North Kivu's share of weekly national confirmations has gone **21.6% → 30.6% → 45.1% in three
+weeks** (114/527, 172/563, 269/596).
 Because the growing component's share is rising, **the national rate must turn up even if neither
 component changes its own rate.** A single national log-linear fit cannot represent that, and its
 disagreement in §3.3 is the symptom.

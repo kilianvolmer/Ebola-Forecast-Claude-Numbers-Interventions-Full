@@ -51,15 +51,21 @@ programmatic scan of all four summary files for every neighbour name paired with
 confirmed-case or alert language again returns nothing: the only non-DRC country records in
 `spread_summary.json` remain **Uganda** (`ended`, last confirmed case 2026-06-21), **France**
 (2026-06-24, `ended`) and **Germany** (medevac, `active`); the latter two are not land neighbours.
-The low-probability side of this forecast has now been correct eight times running. §3(d) carries
+The low-probability side of this forecast has now been correct in all seven prior runs. §3(d) carries
 that record as an explicit falsification constraint rather than as rhetoric.
 
-**Where the prior run's source-pressure projection landed.** It projected **564** confirmed cases
+**Where the prior run's source-pressure projection landed.** It projected **559.0** confirmed cases
 for the week ending 2026-09-13; six of that week's seven days are observed at this anchor and sum to
-**514**, completing to an estimated **589** (§3a) — a **+4.4%** over-run, the smallest projection
-error of the series so far. The fitted weekly growth ratio moves 0.995 → **0.992** and four-week
-exposure **2 297 → 2 318 (+0.9%)**. The epidemic is close to flat at a high level: the seven-day
-average fell from its mid-August peak and rose again in early September.
+**514**, completing to an estimated **588.9** (§3a) — a **−5.1% under-projection**, the smallest
+error of the series so far (previous errors: −10.6%, and larger over-projections before that). The
+fitted weekly growth ratio moves 0.995 → **0.992** and four-week exposure **2 297 → 2 318 (+0.9%)**.
+The epidemic is close to flat at a high level: WHO records the seven-day average falling from its
+mid-August peak and rising again in early September.
+
+**The partial-week completion method also validated out-of-sample.** The prior run had to estimate
+the week ending 2026-09-06 from six days, and produced **573.7**. That week is now fully observed at
+**586.0** — the Sunday day-of-week correction was 2.1% low. Small enough that the same method is
+used again unchanged for the week ending 2026-09-13.
 
 ---
 
@@ -349,8 +355,7 @@ connecting the epicentre to a major population centre. So North Kivu's share ris
 through one-for-one to the southern-border neighbours: their NK coefficients are cut (Rwanda
 0.0840 → 0.0620, Burundi 0.0190 → 0.0160, Tanzania 0.0095 → 0.0085, Zambia 0.0072 → 0.0065), which
 holds Rwanda roughly flat rather than raising it. **Uganda's** NK coefficient (Beni–Kasindi, which
-sits *on* the surging axis) is cut only slightly, and for a different reason: an eighth consecutive
-week of zero detected importations out of a *surging* North Kivu is itself evidence the coefficient
+sits *on* the surging axis) is cut only slightly, and for a different reason: another week of zero detected importations out of a *surging* North Kivu is itself evidence the coefficient
 was set a little high.
 
 **One coefficient is raised, not cut: South Sudan's Haut-Uélé channel (0.1880 → 0.2050).**
@@ -570,7 +575,7 @@ non-trauma-death swabbing continues. And the **Ariwara–Aru–Mahagi corridor i
 any of the three zones in INSP N°121's Ituri breakdown, Mahagi `silent` at 47 days.
 
 **Net.** Uganda's raw corridor intensity falls 2.8%, entirely from the northern-Ituri quiescence and
-a small Beni–Kasindi trim, while exposure is flat. Eight straight weeks of zero importations against
+a small Beni–Kasindi trim, while exposure is flat. Twelve straight weeks of zero importations against
 6 152 source cases now bound the post-closure rate at ≤ 4.88 × 10⁻⁴ per case. I take Uganda down one
 point to **0.31** at +4 — a deliberate, small move: the corridor is quieter than a month ago but the
 surging province is the one that feeds Kasindi. `local` stays **0.04**: Uganda has the lowest `q`
@@ -816,7 +821,7 @@ Ordered by how much a single observation would move this forecast.
 1. **Uganda's +4 sits above the purely empirical ceiling.** The single-rate flat-prior predictive
    value is 0.274 against my 0.311. I justify the excess by information a single-rate model cannot
    see (record North Kivu incidence feeding Kasindi), but this is the number most likely to be too
-   high. If a ninth zero week arrives with the Ariwara–Aru–Mahagi corridor still quiet, it should
+   high. If another zero week arrives with the Ariwara-Aru-Mahagi corridor still quiet, it should
    come down to ~0.28.
 2. **Rwanda diverges most from the external model.** The *Lancet Infect Dis* stochastic study puts
    South Sudan 8–12× above Rwanda; I have them at 1.3×. My ratio reflects in-repo evidence that

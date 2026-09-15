@@ -30,15 +30,21 @@ those neighbours rise while the two long-standing eastern-corridor neighbours fa
 
 ## 0. How the prior forecasts are tracking
 
+A horizon counts as closed when its `horizon_date` falls on or before this anchor (2026-09-12).
+Values are read from the prior CSVs themselves, not from the prior reasoning files.
+
 | prior run | horizons now closed | forecast (`ANY_NEIGHBOUR` imported) | outcome at this anchor |
 |---|---|---|---|
 | 2026-07-28 | +1 … +4 (08-02 → 08-23) | 0.10 / 0.19 / 0.29 / 0.40 | **no importation anywhere** ✔ |
 | 2026-08-04 | +1 … +4 (08-09 → 08-30) | 0.16 / 0.29 / 0.41 / 0.52 | **no importation anywhere** ✔ |
 | 2026-08-11 | +1 … +4 (08-16 → 09-06) | 0.20 / 0.34 / 0.46 / 0.56 | **no importation anywhere** ✔ |
-| 2026-08-18 | +1 … +4 (08-23 → 09-13) | 0.19 / 0.34 / 0.46 / 0.55 | **no importation anywhere** ✔ |
-| 2026-08-25 | +1 … +3 (08-30 → 09-13) | 0.18 / 0.33 / 0.44 | **no importation anywhere** ✔ |
-| 2026-09-01 | +1 … +2 (09-06, 09-13) | 0.15 / 0.28 | **no importation anywhere** ✔ |
-| 2026-09-08 | +1 (09-13) | 0.17 | **no importation anywhere** ✔ |
+| 2026-08-18 | +1 … +3 (08-23 → 09-06) | 0.19 / 0.34 / 0.46 | **no importation anywhere** ✔ |
+| 2026-08-25 | +1 … +2 (08-30, 09-06) | 0.18 / 0.31 | **no importation anywhere** ✔ |
+| 2026-09-01 | +1 (09-06) | 0.15 | **no importation anywhere** ✔ |
+| 2026-09-08 | none yet (+1 = 09-13, one day past this anchor) | 0.17 | six of seven days observed, **no importation** |
+
+*(The 2026-09-08 reasoning file quoted the 2026-08-25 run's +2 as 0.33; the CSV says **0.31**, and
+the CSV is authoritative.)*
 
 **Not a single laboratory-confirmed BDBV case has been detected in any neighbouring country.** A
 programmatic scan of all four summary files for every neighbour name paired with importation,
@@ -747,7 +753,7 @@ Executed by the model script against the CSV it has just written — all pass:
 | | 2026-09-08 | 2026-09-15 | why |
 |---|---|---|---|
 | anchor | 2026-09-05, 6 604 confirmed | **2026-09-12, 7 200 confirmed** | one more reporting week (596 confirmations) |
-| four-week exposure | 2 297 | **2 318** (+0.9%) | growth ratio 0.995 → 0.992; epidemic近 flat at a high level |
+| four-week exposure | 2 297 | **2 318** (+0.9%) | growth ratio 0.995 → 0.992; epidemic close to flat at a high level |
 | affected provinces | 6 | **7** | **Sud Ubangi (Bulu health zone) declared affected 2026-09-10** |
 | Ituri share (+1) | ~0.60 | **0.50** | realised 48.5%; WHO 21-day share 77.1% → 66.5% |
 | North Kivu share (+1) | ~0.30 | **0.437** | realised 45.1%; record provincial incidence |

@@ -3,7 +3,7 @@ forecast_date,anchor_date,days_from_anchor,source_countries,neighbour_country,ev
 2026-09-15,2026-09-12,8,DRC,Uganda,local_transmission,+1,2026-09-20,0.004
 2026-09-15,2026-09-12,15,DRC,Uganda,imported_case,+2,2026-09-27,0.093
 2026-09-15,2026-09-12,15,DRC,Uganda,local_transmission,+2,2026-09-27,0.013
-2026-09-15,2026-09-12,22,DRC,Uganda,imported_case,+3,2026-10-04,0.133
+2026-09-15,2026-09-12,22,DRC,Uganda,imported_case,+3,2026-10-04,0.134
 2026-09-15,2026-09-12,22,DRC,Uganda,local_transmission,+3,2026-10-04,0.025
 2026-09-15,2026-09-12,29,DRC,Uganda,imported_case,+4,2026-10-11,0.172
 2026-09-15,2026-09-12,29,DRC,Uganda,local_transmission,+4,2026-10-11,0.039

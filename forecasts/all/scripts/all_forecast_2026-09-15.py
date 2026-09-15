@@ -487,7 +487,12 @@ loc_by_h = [[] for _ in HORIZONS]
 for name, p4, c_i, prof in NEIGH:
     F = PROF[prof]
     for hi_ in range(4):
-        pi = 1.0 - (1.0 - p4) ** F[hi_]
+        if name == "Uganda":
+            # taken straight from the numbers-deliverable weekly hazard, so that
+            # the two deliverables publish the SAME number, not two roundings of it
+            pi = UG_P[hi_]
+        else:
+            pi = 1.0 - (1.0 - p4) ** F[hi_]
         pl = pi * c_i * TAU_LOCAL[hi_]
         pi = min(max(round(pi, 3), 0.001), 0.999)
         pl = min(max(round(pl, 3), 0.001), pi)

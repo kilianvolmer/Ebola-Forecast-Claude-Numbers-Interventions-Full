@@ -76,9 +76,15 @@ METHOD / PARAMETERS FROM THE LITERATURE (web) - each re-verified 2026-09-15
 [6] Kratz T et al. "Ebola Virus Disease Outbreak in Isiro, Democratic Republic of
     the Congo, 2012." PLOS ONE 2015;10(6):e0129333.
     https://pmc.ncbi.nlm.nih.gov/articles/PMC4479598/
-    Verified verbatim this run: 52 cases / 28 deaths = 53.8% overall CFR;
-    50.0% (9/18) among ETC-treated confirmed patients; 55.9% community.
-    -> historical BDBV sanity band 40% - 53.8%.
+    Re-verified verbatim against the paper on 2026-09-15, and the figure carried
+    in the PREVIOUS run's header ("53.8%, 28/52") is WRONG and is corrected here.
+    The paper says: "On 26 Nov 2012 MoH declared the end of the epidemic with 36
+    confirmed, 21 probable and 5 suspect cases, including 34 fatalities (CFR
+    54,8%)"; "CFR of ETC cases (all confirmed) was 50.0%."; "The CFR for
+    community cases was 55.9%, i.e. 93.8% for probable and 22.2% for confirmed
+    cases."  -> historical BDBV sanity band 40% [5] - 54.8% [6].
+    The forecast's implied CFR (~48.3%) sits well inside either version of the
+    band, so only the citation and the check bound change, not the numbers.
 
 --------------------------------------------------------------------------------
 THE READ OF THIS RUN (see reasoning/2026-09-15_numbers-forecast-full.md)
@@ -562,10 +568,10 @@ check("psi'_0 * lambda_0 * 7 reproduces the realised trailing-7 deaths within 5%
 CUM_CFR = A_DEATHS / A_CASES
 print(f"\n  Cumulative reported CFR at the anchor: {CUM_CFR * 100:.2f}%  "
       f"(was 48.08% on 2026-09-05)")
-# Historical BDBV sanity band: 40% [5] - 53.8% [6].  Guard rail is wider on both
+# Historical BDBV sanity band: 40% [5] - 54.8% [6].  Guard rail is wider on both
 # sides because this outbreak's reported CFR has run at 45-49% throughout.
 CFR_LO, CFR_HI = 0.43, 0.57
-BDBV_LO, BDBV_HI = 0.40, 0.538
+BDBV_LO, BDBV_HI = 0.40, 0.548
 check("anchor cumulative CFR inside the guard rail", CFR_LO <= CUM_CFR <= CFR_HI,
       f"{CUM_CFR:.4f}")
 
@@ -695,8 +701,15 @@ for s in range(4):
     intro = rng_u.random(NDRAW) < p
     p_any[s] = intro.mean()
     size = SIZES[rng_u.choice(len(SIZES), NDRAW, p=PROBS)] * intro
-    now = np.floor(0.60 * size) + carry
-    carry = size - np.floor(0.60 * size)
+    # An introduction is DETECTED by confirming at least one case inside its own
+    # window; ~60% of the eventual cluster is confirmed there and the remainder
+    # carries into the next window.  (A plain floor(0.60*size) confirms ZERO
+    # cases for a singleton introduction, which is incoherent - a cluster of one
+    # exists in the data only because that one case was confirmed - and it shifts
+    # the singleton tail one window to the right, breaking monotone widening.)
+    now_own = np.where(intro, np.maximum(1.0, np.round(0.60 * size)), 0.0)
+    now = now_own + carry
+    carry = size - now_own
     ug_new_c[s] = now
     ug_new_d[s] = rng_u.binomial(now.astype(int), UG_CFR)
 
@@ -729,8 +742,26 @@ for metric, anch in (("cases", UG_CASES), ("deaths", UG_DEATHS)):
 for metric in ("cases", "deaths"):
     for s in range(4):
         uga[(metric, "new", s)][4] = max(uga[(metric, "new", s)][4], 1)
+# Uganda's +1 window is 14 days long (anchor 2026-09-06, first Sunday horizon
+# 2026-09-20) against 7 days for +2..+4, so it genuinely carries twice the
+# introduction hazard and its spillover lands in +2 - which makes the RAW p95 of
+# the "new" rows fall back from 2 to 1 at +3/+4.  That is a real feature of the
+# frame, not of the epidemiology, but the brief requires intervals that do not
+# narrow with the horizon, so the upper bound is carried forward as a running
+# maximum (conservative: never narrower than the simulation justifies).
+for metric in ("cases", "deaths"):
+    for j in (3, 4):
+        run_hi = 0
+        for s in range(4):
+            run_hi = max(run_hi, uga[(metric, "new", s)][j])
+            uga[(metric, "new", s)][j] = run_hi
 for metric, anch in (("cases", UG_CASES), ("deaths", UG_DEATHS)):
-    hi = anch
+    # Floor of anchor + 1: the brief forbids the upper bound on the cumulative
+    # INCREMENT collapsing to zero.  Uganda deaths are the binding case - the
+    # simulated p95 of cumulative deaths is exactly the anchor at +1/+2 because
+    # P(a re-introduction AND a death from it) < 5% in a single window - so the
+    # floor is what carries the genuine upside there.  Monotone by construction.
+    hi = anch + 1
     for s in range(4):
         hi = max(uga[(metric, "cumulative", s)][4], hi)
         uga[(metric, "cumulative", s)][4] = hi
@@ -848,7 +879,7 @@ cfrs = [drc[("deaths", "cumulative", s)][2] / drc[("cases", "cumulative", s)][2]
 check("implied cumulative CFR inside the guard rail [0.43, 0.57]",
       all(CFR_LO <= c <= CFR_HI for c in cfrs),
       " -> ".join(f"{c * 100:.2f}%" for c in cfrs))
-check("implied cumulative CFR inside the historical BDBV band [40%, 53.8%]",
+check("implied cumulative CFR inside the historical BDBV band [40%, 54.8%]",
       all(BDBV_LO <= c <= BDBV_HI for c in cfrs))
 check("every DRC new-case median is strictly positive",
       all(drc[("cases", "new", s)][2] > 0 for s in range(4)))

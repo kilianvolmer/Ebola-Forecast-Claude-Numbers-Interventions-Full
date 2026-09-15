@@ -178,18 +178,31 @@ SHARES = {
 SOUTH_KIVU_RESIDUAL = [0.60, 0.20, 0.08, 0.04]   # confirmed-case-equivalents/wk
 
 # Detection multipliers on the two provinces whose confirmations are believed
-# to be the visible tip of a larger unobserved burden.  STRUCTURAL PRIORS.
-#   Bas Uele  m = 2.1 (held): 5 confirmed cases in 3 health zones; detection has
-#     improved (lab capacity at Buta; PK3 Ango / PK5 Dakwa points of control),
-#     but npi_summary.json records on 2026-09-12 that compliant triage units are
-#     still absent from the 20 hotspot health-care establishments of five of its
-#     health zones.
-#   Sud Ubangi m = 2.4 (new): declared affected 2026-09-10 on a single
-#     post-mortem community death; contact listing only "under way" on 09-11 and
-#     the province transmitted NO alert data at all on 09-10 or 09-11.  Higher
-#     than Bas Uele's because the province has no response infrastructure yet.
-BAS_UELE_MULT = 2.1
-SUD_UBANGI_MULT = 2.4
+# to be the visible tip of a larger unobserved burden.  STRUCTURAL PRIORS;
+# the facts each rests on are in-repo.
+#   Bas Uele  m = 2.1 -> 2.4 (CHANGED, RAISED -- last week's cut is reversed).
+#     Detection there deteriorated materially over the reporting week:
+#       * the Rubi Lisanga reference health centre has been CLOSED FOR 23 DAYS,
+#         interrupting the priority activities of Buta health zone (INSP 09-10);
+#       * the Buta ERVEBO stock-out that began 09-05 was still suspending
+#         vaccination of front-line personnel and detainees on 09-11 and 09-12;
+#       * roads impassable, community-engagement actors demotivated and "weak
+#         transmission of reports from the health zones" (INSP 09-12);
+#       * a patient ESCAPED from isolation on 09-12 (one of only two exits);
+#       * no point-of-entry report at all was received from Bas-Uele on 09-09
+#         or 09-10.
+#     Against: Ganga still confirmed a case on 09-11 and seven patients remained
+#     in isolation on 09-12, so the province is not reporting-dark.
+#   Sud Ubangi m = 2.4 -> 2.8 (CHANGED, RAISED).  Declared affected 2026-09-10
+#     on a single post-mortem community death; contact listing still only "under
+#     way" on 09-11; ALL of its alert indicators (received, verified, validated,
+#     investigated, transferred) are carried as "not available" for BOTH 09-11
+#     and 09-12, and the province appears in none of the report's point-of-entry,
+#     IPC, case-management, RCCE or logistics sections.  Its reporting is
+#     therefore strictly worse than Bas-Uele's, so its multiplier is set above
+#     Bas-Uele's rather than beside it.
+BAS_UELE_MULT = 2.4
+SUD_UBANGI_MULT = 2.8
 
 # ==========================================================================
 # 4. CORRIDOR COEFFICIENTS
@@ -201,19 +214,88 @@ SUD_UBANGI_MULT = 2.4
 # -confirmed and reported).
 #
 # Changes this run are marked CHANGED / NEW and justified in the reasoning file.
+#
+# Two pieces of evidence drive every change below.
+#
+# (i) THE NORTHERN-ITURI BORDER AXIS IS QUIET.  INSP N°121 (09-12) breaks
+#     Ituri's 44 confirmations down as Bunia 14, Rwampara 6, Komanda 5,
+#     Nia-Nia 5, Mongbwalu 4, Damas 3, Lita 3, Mangala 2, Mandima 1, Tchomia 1 --
+#     NOT ONE case in Aru, Ariwara or Mahagi, the three health zones that make up
+#     WHO's named Ariwara-Aru-Mahagi corridor to Uganda's West Nile region and
+#     onward to Eastern Equatoria, South Sudan.  spread_summary.json puts their
+#     last confirmed cases at Aru 2026-08-28 (15 d), Ariwara 2026-08-17 (26 d)
+#     and Mahagi 2026-07-27 (47 d, status `silent`).  Ituri's residual activity
+#     has instead rotated WEST along the Bunia-Komanda-Mambasa-Nia-Nia-Kisangani
+#     axis.  So the Ituri coefficients of the two border-corridor neighbours
+#     (Uganda, South Sudan) are cut.
+#
+# (ii) THE NORTH KIVU SURGE IS IN THE FAR NORTH OF THE PROVINCE.  WHO external
+#     situation report 17 (data as of 2026-09-06) records North Kivu at its
+#     highest incidence since the outbreak began, past 1 000 cumulative confirmed
+#     cases, and the province took 45.1% of the reporting week's confirmations.
+#     But spread_summary.json puts every active North Kivu health zone on the
+#     Beni-Butembo-Lubero axis (Beni, Butembo, Katwa, Oicha, Kyondo, Masereka,
+#     Musienene, Kalunguta, Lubero, Vuhovi, Mabalako, Mutwanga, Biena,
+#     Manguredjipa, Kayna) -- 250-350 km from the Rwandan and Burundian borders --
+#     while GOMA health zone has carried status `ended` since 2026-05-25 (110 d).
+#     The province's share rise is therefore NOT passed through one-for-one to
+#     the southern-border neighbours: their North Kivu coefficients are cut to
+#     partly offset it, so that the share rise still raises them, but by less
+#     than proportionally.  Uganda's North Kivu coefficient (Beni-Kasindi, which
+#     sits ON the surging axis) is cut only slightly, and for the different
+#     reason that a seventh week of zero detected importations out of a SURGING
+#     North Kivu is itself evidence the coefficient was set too high.
 C = {
     #                          Ituri    NKivu   HautU   Tshopo  BasUele SudUbangi SKivu
     "Uganda":                 (0.1600, 0.1820, 0.0170, 0.0064, 0.0020, 0.0020, 0.0150),
-    "South Sudan":            (0.0540, 0.0033, 0.1880, 0.0065, 0.0170, 0.0030, 0.0000),
+    "South Sudan":            (0.0540, 0.0033, 0.2050, 0.0065, 0.0170, 0.0030, 0.0000),
     "Central African Republic":(0.0084, 0.0000, 0.0940, 0.0890, 1.0000, 1.1000, 0.0000),
-    "Rwanda":                 (0.0079, 0.0790, 0.0000, 0.0026, 0.0000, 0.0015, 0.0922),
+    "Rwanda":                 (0.0079, 0.0620, 0.0000, 0.0026, 0.0000, 0.0015, 0.0922),
     "Kenya":                  (0.0130, 0.0110, 0.0040, 0.0035, 0.0010, 0.0010, 0.0067),
     "Republic of the Congo":  (0.0065, 0.0065, 0.0140, 0.1730, 0.1900, 0.9500, 0.0065),
-    "Burundi":                (0.0045, 0.0190, 0.0000, 0.0045, 0.0000, 0.0010, 0.1356),
-    "Tanzania":               (0.0038, 0.0095, 0.0000, 0.0040, 0.0000, 0.0010, 0.0504),
-    "Zambia":                 (0.0037, 0.0072, 0.0000, 0.0037, 0.0000, 0.0010, 0.0112),
+    "Burundi":                (0.0045, 0.0160, 0.0000, 0.0045, 0.0000, 0.0010, 0.1356),
+    "Tanzania":               (0.0038, 0.0085, 0.0000, 0.0040, 0.0000, 0.0010, 0.0504),
+    "Zambia":                 (0.0037, 0.0065, 0.0000, 0.0037, 0.0000, 0.0010, 0.0112),
     "Angola":                 (0.0041, 0.0041, 0.0000, 0.0082, 0.0027, 0.0060, 0.0041),
 }
+# CHANGED this run (previous value in brackets):
+#   Uganda      Ituri  0.1680 -> 0.1600   northern-Ituri corridor quiet, (i)
+#               NKivu  0.1890 -> 0.1820   seventh zero week out of a surging NK
+#   South Sudan Ituri  0.0570 -> 0.0540   Aru/Ariwara/Mahagi quiet, (i)
+#               HautU  0.1880 -> 0.2050   RAISED: Haut-Uele's own detection
+#                 degraded sharply this week -- point-of-entry reporting
+#                 completeness 54.5-64.0% with five points (Dusu, Apodo, Aungba,
+#                 Gossamu, Doko) off-network, a TOTAL stock-out of visibility and
+#                 communication materials across all its affected health zones
+#                 (09-09 -> 09-11), response providers unpaid for more than two
+#                 months, a persistent refusal of enumeration at Tely (Isiro) and
+#                 a circulating rumour that the sick are being shut in at Isiro
+#                 general referral hospital.  Haut-Uele is South Sudan's
+#                 principal remaining channel now that northern Ituri is quiet,
+#                 and worse detection in the source province means more
+#                 undetected infectious movement across that border.
+#   Rwanda      NKivu  0.0840 -> 0.0620   (ii), and one further piece of
+#                 evidence: WHO's own list of this outbreak's cross-border
+#                 routes -- "the Ariwara-Aru-Mahagi corridor ... and the
+#                 Bunia-Nizi-Mahagi, Bunia-Tchomia (Lake Albert) and
+#                 Beni-Kasindi corridors" -- contains NO DRC-Rwanda crossing.
+#                 WHO names Butembo-Beni-Goma only as an INTERNAL corridor
+#                 connecting the epicentre to a major population centre.  The
+#                 net effect of the share rise and this cut is that Rwanda is
+#                 held roughly flat rather than raised.
+#   Burundi     NKivu  0.0190 -> 0.0160   (ii)
+#   Tanzania    NKivu  0.0095 -> 0.0085   (ii)
+#   Zambia      NKivu  0.0072 -> 0.0065   (ii)
+# Sud Ubangi is a NEW column this run for every neighbour.  Its two large
+# entries are CAR 1.1000 and Republic of the Congo 0.9500: Sud Ubangi is the
+# DRC province that fronts the Ubangi river border with the Republic of the
+# Congo along its whole western edge and that contains Zongo, directly opposite
+# BANGUI, the CAR capital and the principal CAR-DRC crossing.  INSP's key
+# messages of 2026-09-11 and 09-12 call for preparedness and response to be
+# strengthened in "the provinces of the Fluvial Corridor", placing the Congo/
+# Ubangi river axis among the priority actions.  The magnitudes are STRUCTURAL
+# PRIORS; the province's affected status, its reporting blackout and INSP's
+# fluvial-corridor warning are in-repo facts.
 SCALE = 1e-3
 COL = {"Ituri": 0, "North Kivu": 1, "Haut-Uele": 2, "Tshopo": 3,
        "Bas Uele": 4, "Sud Ubangi": 5, "South Kivu": 6}
@@ -380,6 +462,21 @@ def main():
         intensity[nb] = v
         prev = PREV_INTENSITY[nb]
         print(f"    {nb:<26}{v:10.4f}{prev:12.4f}{100.0*(v-prev)/prev:9.1f}%")
+    # The table above is the RAW share-weighted intensity, directly comparable
+    # with the 2026-09-08 run's published figure.  It excludes the Bas Uele and
+    # Sud Ubangi detection multipliers, which the hazard below does apply; for
+    # CAR and the Republic of the Congo, whose exposure runs mainly through
+    # those two provinces, the raw figure understates the change.  The
+    # multiplier-inclusive ("effective") intensity is therefore printed too.
+    print("\n    effective (multiplier-inclusive) intensity at +1 (x1e-3)")
+    eff = {}
+    for nb in NEIGHBOURS:
+        c = C[nb]
+        m = {"Bas Uele": BAS_UELE_MULT, "Sud Ubangi": SUD_UBANGI_MULT}
+        v = sum(sh[p][0] * c[COL[p]] * m.get(p, 1.0) for p in PROVINCES)
+        eff[nb] = v
+        print(f"    {nb:<26}{v:10.4f}   (raw {intensity[nb]:.4f},"
+              f" uplift {100.0*(v-intensity[nb])/intensity[nb]:+.1f}%)")
 
     lam = {nb: [] for nb in NEIGHBOURS}
     for nb in NEIGHBOURS:

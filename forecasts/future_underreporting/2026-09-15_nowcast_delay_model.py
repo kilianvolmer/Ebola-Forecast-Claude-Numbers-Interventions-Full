@@ -187,6 +187,19 @@ LAB_EW37 = {"2026-09-07": (481, 71), "2026-09-08": (507, 86),
 LAB_EW36 = {"2026-08-31": (506, 86), "2026-09-01": (484, 63 + 1), "2026-09-02": (408, 92),
             "2026-09-03": (514, 94), "2026-09-04": (575, 86), "2026-09-05": (404, 82)}
 
+# EW37 national alert flow, INSP via data/context-summaries/context_summary.json entry 209
+# (alerts received, alerts verified), Mon 7 Sep - Sat 12 Sep.  EW36's comparator is WHO's
+# own weekly figure for 31 Aug - 6 Sep: 13 730 alerts, 12 268 verified (89.4%).
+ALERTS_EW37 = [(1508, 1240), (2140, 1389), (1941, 1666),
+               (2254, 1846), (1923, 1658), (1978, 1801)]
+ALERTS_EW36_WHO = (13730, 12268)
+
+# Ituri death-alert ascertainment, INSP via data/npi-summaries/npi_summary.json
+# (death alerts recorded, bodies swabbed).  This is the front end of the DRC-death
+# pipeline: a community death enters the confirmed-death count only via a post-mortem swab.
+SWAB_EW37 = [(92, 67), (75, 51), (96, 65), (95, 54), (82, 56), (92, 63)]   # 7-12 Sep
+SWAB_EW36 = [(93, 61), (126, 65), (91, 56), (83, 48), (80, 52), (104, 56)]  # 31 Aug-5 Sep
+
 
 def weekly_table():
     """Report-date weekly increments; EW37 is a 6-of-7-day partial week."""
@@ -248,21 +261,28 @@ def running_median_excess(col, first_day, last_day):
 #              faster than incidence;
 #            * WHO (data of 6 Sep) records the network at 25 ACTIVE LABORATORIES, up from
 #              22, with combined capacity above 3 180 samples/day and new capacity at Lita;
-#            * point-of-entry reporting completeness recovered from an EW36 mean of 81.3%
-#              to 88.9% (104/117) on 11 Sep and 90.6% (106/117) on 12 Sep, with ALL
-#              strategic points functional (100%) on 12 Sep against 31.8% on 5 Sep;
+#            * point-of-entry reporting completeness recovered to 88.9% (104/117) on 11 Sep
+#              and 90.6% (106/117) on 12 Sep, against EW36's 86.3% (3 Sep), 78.9% (4 Sep)
+#              and 84.6% (5 Sep) - mean 83.3% over the days INSP published - while the
+#              indicator tables carried 100% of strategic points of entry and control as
+#              functional on 9-10 Sep against only 31.8% on 5 Sep (9.1% in Ituri);
 #            * investigation of validated suspected cases was 100% on all six days for a
 #              THIRD consecutive week (329, 408, 386, 429, 372, 445).
 #          The move is deliberately small (-0.10 d) because three things pull the other way:
-#          alert VERIFICATION deteriorated (9 600 of 11 744 alerts, 81.7%, against ~89.7%
-#          in EW36, with only 64.9% verified on 8 Sep); North Kivu - the province now
-#          driving the epidemic (+47.4% over the 21 days to 6 Sep, 54.9% of the day's cases
-#          on 11 Sep) - shows positivity RISING to 33.1% and 31.6% on 9-10 Sep on flat
-#          throughput, notifies only 44-53.5% of its expected community alerts and has not
-#          paid its CREC actors for more than three months; and a SEVENTH province, Sud
+#          alert VERIFICATION deteriorated (9 600 of 11 744 alerts over the six observed
+#          days, 81.7%, against WHO's 12 268 of 13 730 = 89.4% for 31 Aug - 6 Sep, with only
+#          64.9% verified on 8 Sep); North Kivu - the province now driving the epidemic
+#          (+47.4% over the 21 days to 6 Sep, 54.9% of the day's cases on 11 Sep) - shows
+#          positivity RISING to 33.1% and 31.6% on 9-10 Sep on flat throughput, notified
+#          only 53.5% (11 Sep) then 38.6% (12 Sep) of its expected community alerts and has
+#          not paid its CREC actors for more than three months; and a SEVENTH province, Sud
 #          Ubangi (first case 10 Sep, Bulu health zone), transmits no alert data at all on
 #          11 or 12 Sep.  With the case flow now FLAT (+2.0% Mon-to-Sat) the dynamical bias
 #          of Charniga et al. 2024 is close to neutral, so it no longer argues either way.
+#          The level itself stays anchored on the EVD benchmark of Chowell et al., Epidemics
+#          27:123-131 (North Kivu 2018-19): MEAN onset-to-report delay 11.6 d (95% CI
+#          11.3-11.9), SD falling 8.5 -> 6.0 d.  This run's DRC-case mixture mean is
+#          6.15*exp(0.90^2/2)*(1-q) + q*26 = 9.21*0.905 + 0.095*26 = 10.81 d, inside it.
 #          DRC DEATHS: see the two-component block below; the mixture is ~1.7% FASTER.
 # s      : lognormal sigma.  DRC CASES WIDENED, 0.68-1.05 -> 0.70-1.10, because the
 #          between-province divergence widened rather than narrowed: Ituri's pooled
@@ -281,10 +301,12 @@ def running_median_excess(col, first_day, last_day):
 #          (batch reporting).  DRC cases CUT, 0.04-0.17 -> 0.035-0.155; DRC deaths CUT
 #          HARDER, 0.09-0.25 -> 0.07-0.21.
 #          Cases: an eighth consecutive dry week and a third literally empty one; the
-#          Nowcast-It running-median upper bound fell from 40/504 = 0.079 (EW36, six days)
-#          to 26/514 = 0.051 (EW37, excesses 0, 4, 17, 0, 5, 0).
-#          Deaths: the bound COLLAPSED from 33/225 = 0.147 (EW36, six days) to 10/249 =
-#          0.040 (EW37, excesses 0, 2, 0, 8, 0, 0).  Last run's raise rested on the 31 Aug
+#          Nowcast-It running-median upper bound fell from 40/586 = 0.068 (EW36, full week,
+#          excesses 4, 0, 28, 8, 0, 0, 0) to 26/514 = 0.051 (EW37, six observed days,
+#          excesses 0, 4, 17, 0, 5, 0).
+#          Deaths: the bound COLLAPSED from 45/276 = 0.163 (EW36, full week, excesses
+#          18, 0, 0, 0, 7, 8, 12) to 10/249 = 0.040 (EW37, six observed days, excesses
+#          0, 2, 0, 8, 0, 0).  Last run's raise rested on the 31 Aug
 #          alert surge that INSP itself said required "a verification of the completeness
 #          and of the TEMPORAL SCOPE of the reporting"; no comparable flag appears anywhere
 #          in EW37.  q_deaths stays above q_cases because the Ituri unallocated-death block
@@ -304,12 +326,12 @@ def running_median_excess(col, first_day, last_day):
 #          forecasts/underreporting/, which is an OUTBREAK-CUMULATIVE quantity and must not
 #          be differenced against s4).  DRC cases 0.14-0.38 -> 0.13-0.36 on falling
 #          positivity at rising throughput, 25 laboratories, point-of-entry completeness
-#          near 90% and all strategic points functional; offset by Sud Ubangi's silence,
-#          North Kivu's 44-53.5% community-alert notification, the weak DHIS2 encoding of
-#          alerts listed for Ituri on both 11 and 12 Sep, only 13 of Ituri's 36 health
-#          zones (36.1%) knowing the reporting mechanism, and the fact that only 1 181 of
-#          2 369 investigated suspected cases (49.9%) were transferred to a treatment or
-#          transit centre.  DRC deaths 0.11-0.32 -> 0.10-0.30 on Ituri's swab coverage of
+#          near 90% and the strategic points carried as functional; offset by Sud Ubangi's
+#          silence, North Kivu's community-alert notification falling to 53.5% then 38.6%,
+#          the weak DHIS2-Tracker encoding of alerts listed for Ituri on both 11 and 12 Sep,
+#          and the fact that only 1 181 of 2 369 investigated suspected cases (49.9%) were
+#          transferred to a treatment or transit centre - half the validated suspects were
+#          left in the community, where a subsequent death is ascertained only by swab.  DRC deaths 0.11-0.32 -> 0.10-0.30 on Ituri's swab coverage of
 #          death alerts recovering from 338/577 = 58.6% to 356/532 = 66.9% and North Kivu
 #          swabbing 59 of 61 bodies on 12 Sep; offset by the 14 bodies left unswabbed at
 #          Fataki and Mandima on 10 Sep for want of teams and inputs, nine failed swabs on
@@ -549,7 +571,18 @@ def main():
     s36 = sum(v[0] for v in LAB_EW36.values()); p36 = sum(v[1] for v in LAB_EW36.values())
     print(f"Laboratory: EW36 {s36} samples / {len(LAB_EW36)} d = {s36/len(LAB_EW36):.0f}/d, "
           f"positivity {p36/s36:.3f};  EW37 {s37} / {len(LAB_EW37)} d = "
-          f"{s37/len(LAB_EW37):.0f}/d, positivity {p37/s37:.3f}\n")
+          f"{s37/len(LAB_EW37):.0f}/d, positivity {p37/s37:.3f}")
+
+    a37 = sum(a for a, _ in ALERTS_EW37); v37 = sum(v for _, v in ALERTS_EW37)
+    a36, v36 = ALERTS_EW36_WHO
+    print(f"Alert verification: EW36 (WHO, full week) {v36}/{a36} = {v36/a36:.3f};  "
+          f"EW37 (6 observed days) {v37}/{a37} = {v37/a37:.3f}")
+
+    sa37 = sum(a for a, _ in SWAB_EW37); sw37 = sum(s for _, s in SWAB_EW37)
+    sa36 = sum(a for a, _ in SWAB_EW36); sw36 = sum(s for _, s in SWAB_EW36)
+    print(f"Ituri swab coverage of death alerts: EW36 {sw36}/{sa36} = {sw36/sa36:.3f};  "
+          f"EW37 {sw37}/{sa37} = {sw37/sa37:.3f}  "
+          f"(the front end of the DRC-death pipeline)\n")
 
     summary = build(PARAMS)
 

@@ -117,7 +117,8 @@ import numpy as np
 from scipy import stats
 from scipy.stats import gamma as GAMMA
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.path.dirname(os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))))   # .../forecasts/turning_points/ -> repo root
 
 FORECAST_DATE = dt.date(2026, 9, 15)
 ANCHOR_DATE = dt.date(2026, 9, 12)
@@ -466,11 +467,34 @@ CONFOUNDERS = [
      "context_summary.json: verification 64.9% on 8 Sep (2 140 alerts, only "
      "1 389 verified), 81.9% on 10 Sep, 86.2% on 11 Sep, 91.1% on 12 Sep, "
      "against 82-99% earlier."),
-    ("North Kivu community alert coverage collapsing", "DOWN (under-reporting risk)",
+    ("North Kivu community alert coverage low and volatile", "DOWN (under-reporting risk)",
      "context_summary.json NK community_behavior: expected community alerts "
-     "notified 394/450 (87.5%) on 10 Sep -> 241/450 (53.5%) on 11 Sep -> "
-     "174/450 (38.6%) on 12 Sep; CREC actors unpaid >3 months and demotivated "
-     "(12 Sep).  NK's reported rise happens DESPITE degrading case-finding."),
+     "notified 198/450 (44.0%) on 8 Sep, 210/450 (46.6%) on 9 Sep, 394/450 "
+     "(87.5%) on 10 Sep, 241/450 (53.5%) on 11 Sep, 174/450 (38.6%) on 12 Sep "
+     "-> mean ~54% of expected, swinging by a factor of 2 day to day, and only "
+     "21-25% of targeted people engaged; INSP lists for 12 Sep 'a multiplicity "
+     "of refusals, resistances and sometimes violent community incidents'.  "
+     "NK's reported rise is happening DESPITE weak and deteriorating "
+     "case-finding, so the true NK signal is if anything understated."),
+    ("No vaccine lever against Bundibugyo virus", "removes a DOWNWARD force",
+     "pharma_summary.json: WHO SAGE, reviewing additional evidence on 19 Aug "
+     "2026, 'concluded that available evidence remains insufficient to support "
+     "the programmatic use of ERVEBO for the prevention of Bundibugyo virus "
+     "disease and that its efficacy against BVD in humans remains unknown', "
+     "recommending use only within a research protocol.  The 70 000 ICG doses "
+     "are split 20 000 Phase-3 trial / 20 000 BRAVO study / 30 000 off-label "
+     "frontline-worker use.  Delivery is confined to FRONTLINE STAFF in Tshopo "
+     "(2 153/11 703 = 18.4% on 11 Sep), Bas-Uele (stocked out at Buta) and "
+     "Ituri (Bunia start planned 15 Sep 2026).  NOTHING in North Kivu.  Unlike a "
+     "Zaire-ebolavirus outbreak, there is therefore no ring-vaccination lever "
+     "able to bend the North Kivu curve inside this 4-week horizon - which "
+     "lowers P(peak_decline) relative to the 2018-20 Kivu analogue."),
+    ("North Kivu case-management capacity exhausted", "UP (transmission), DOWN (ascertainment)",
+     "pharma_summary.json: NK CTE/CT overall occupancy 139.0% (11 Sep) -> 150.0% "
+     "(12 Sep), 342 patients hospitalised, NO BED AVAILABLE at the CTE/CT of "
+     "Butembo and Katwa, and 49% of patients cared for OUTSIDE a CTE.  Patients "
+     "managed outside isolation keep transmitting; Ituri by contrast sits at "
+     "476/1 015 beds (46.9%), Haut-Uele 69/134 (51.5%), Tshopo 12/31 (38.7%)."),
     ("Retrospective harmonisation dumps", "UP, transiently",
      "spread_summary.json: the 22 Jul 2026 event was +272 cases / +174 deaths "
      "in one day on a ~584-case week.  Mechanism is live; modelled as a 10%/wk "
@@ -608,46 +632,157 @@ def simulate(comp0, c_prev_week, g0_cases, g0_deaths, n=N_SIM, seed=SEED):
 # fall then recover, net to `plateau`.  Probabilities are therefore not forced
 # monotone across +1 -> +4.
 #
-# Operational band.  A path is `continued_trend` at horizon h when its cumulative
-# log-departure from the reference path satisfies |N_h - h*g0| <= d(h) = k*sqrt(h).
-# k is set to the MEASURED week-to-week reporting noise of this series, so the
-# band cannot classify ordinary reporting noise as a regime change:
-#   cases  sd(WoW log ratio, last 7 Sun-Sat weeks) = 0.107  -> k = 0.12
-#   deaths sd(WoW log ratio, last 7 Sun-Sat weeks) = 0.166  -> k = 0.17
+# Operational band.  A path is consistent with `continued_trend` at horizon h when
+# its cumulative log-departure from the reference path satisfies
+# |Delta_h - h_eff*g0| <= band(h) = k*sqrt(h_eff).  k is set to the MEASURED
+# week-to-week reporting noise of this series, so the band cannot classify
+# ordinary reporting noise as a regime change:
+#   cases  sd(WoW log ratio, last 7 Sun-Sat weeks) = 0.105  -> k = 0.12
+#   deaths sd(WoW log ratio, last 7 Sun-Sat weeks) = 0.165  -> k = 0.17
 K_CASES, K_DEATHS = 0.12, 0.17
 LEVEL_UP = 1.10        # a re-acceleration must also show a >10% level rise
 LEVEL_DOWN = 0.95      # a peak-decline must sit <=95% of its own running max
 
+# ---- The continued_trend / plateau identification problem -------------------
+# `continued_trend` means "the level tracks the reference path C0*exp(g0*h)";
+# `plateau` means "the level is flat versus NOW", i.e. tracks C0.  These two
+# hypotheses are separated by exactly |g0|*h_eff in log space.  DRC's current
+# regime is a SLOW-GROWTH NEAR-PLATEAU (g0 = +0.057/wk for cases, +0.055/wk for
+# deaths, Rt ~ 1.06), so |g0|*h_eff is SMALLER than the reporting-noise band at
+# every horizon (+1: 0.065 vs 0.128; +4: 0.236 vs 0.244).  The two hypotheses are
+# therefore genuinely CONFOUNDED, not "plateau is improbable".  A hard partition
+# would put all of the confounded mass in continued_trend and report
+# P(plateau) ~ 0.00, which would wrongly read as confidence that the curve will
+# not level off.  Instead the confounded mass is split explicitly:
+#     s     = |g0|*h_eff / band          separation in noise units
+#     omega = exp(-s^2/2)                1 = perfectly confounded, 0 = separable
+#     P(plateau | confounded) = LAMBDA_PLATEAU * omega
+# LAMBDA_PLATEAU < 0.5 keeps persistence of the current regime as the parsimonious
+# null when the data cannot tell the two apart.
+LAMBDA_PLATEAU = 0.25
+
+# At +1 only ONE weekly step has elapsed, so "a clear peak followed by SUSTAINED
+# decline" cannot be established from the data - a single down-week is equally
+# consistent with a level-off.  Parag & Donnelly 2022 (PLoS Comput Biol
+# 18:e1010004) give the same asymmetry from the other side: turns need a delay of
+# order the generation interval (~15 d here) to be resolved.  A quarter of the +1
+# peak mass is therefore reassigned to plateau.
+PEAK_H1_DAMP = 0.25
+
 
 def classify(C0, series, g0, k, h_eff):
+    """Point-in-time regime classification at each horizon endpoint versus now.
+
+    Hard-assigned:
+      reacceleration - endpoint above the continuation band, still climbing
+                       FASTER than the reference regime, and >10% above now.
+      peak_decline   - endpoint below the continuation band, currently falling,
+                       and <=95% of the path's own running maximum BEFORE the
+                       endpoint (so a peak really has been passed).
+    Everything else is split between continued_trend and plateau by the
+    band-membership tests above, with the confounded overlap shared by omega.
+    """
     n, H = series.shape
     out = np.zeros((H, 4))            # cols: continued, reaccel, plateau, peak
-    run_max = np.maximum(series[:, 0], C0)
+    run_max_prev = np.full(n, float(C0))      # max over anchor .. h-1
     for h in range(H):
-        if h > 0:
-            run_max = np.maximum(run_max, series[:, h - 1])
-        N = np.log(series[:, h] / C0)
-        ref = h_eff[h] * g0
-        dev = N - ref
+        L = series[:, h]
+        prev = series[:, h - 1] if h > 0 else np.full(n, float(C0))
+        span = h_eff[0] if h == 0 else 1.0
+        g_end = np.log(L / prev) / span       # weekly growth at the endpoint
+        Delta = np.log(L / C0)                # net level change versus now
+        ref = g0 * h_eff[h]
         band = k * math.sqrt(h_eff[h])
-        g_term = np.log(series[:, h] / (series[:, h - 1] if h > 0 else C0))
-        cont = np.abs(dev) <= band
-        above = dev > band
-        below = dev < -band
-        reacc = above & (g_term > 0) & (series[:, h] > LEVEL_UP * C0)
-        peak = below & (g_term <= 0) & (series[:, h] <= LEVEL_DOWN * np.maximum(run_max, C0))
-        plat = (above | below) & ~reacc & ~peak
-        out[h, 0] = cont.mean()
+        dev = Delta - ref
+
+        reacc = (dev > band) & (g_end > g0 + 0.5 * k) & (L > LEVEL_UP * C0)
+        peak = (dev < -band) & (g_end < 0.0) & (L <= LEVEL_DOWN * run_max_prev)
+        rest = ~(reacc | peak)
+
+        in_ref = np.abs(dev) <= band          # consistent with continuation
+        flat = np.abs(Delta) <= band          # net flat versus now
+        s = abs(ref) / band
+        omega = math.exp(-0.5 * s * s)
+        p_plat = LAMBDA_PLATEAU * omega
+
+        both = rest & in_ref & flat           # confounded region
+        cont_only = rest & in_ref & ~flat     # on the reference, clearly above now
+        plat_only = rest & ~in_ref            # off the reference, incl. rise-then-
+        #                                       fall-back and fall-then-recover paths
+        out[h, 0] = cont_only.mean() + (1.0 - p_plat) * both.mean()
         out[h, 1] = reacc.mean()
-        out[h, 2] = plat.mean()
+        out[h, 2] = plat_only.mean() + p_plat * both.mean()
         out[h, 3] = peak.mean()
+        print(f"    h=+{h+1}  ref {ref:+.3f}  band {band:.3f}  s {s:.3f}  "
+              f"omega {omega:.3f}  P(plat|confounded) {p_plat:.3f}  "
+              f"confounded mass {both.mean():.3f}")
+        run_max_prev = np.maximum(run_max_prev, L)
+
+    # +1 peak damping (see PEAK_H1_DAMP above)
+    move = PEAK_H1_DAMP * out[0, 3]
+    out[0, 3] -= move
+    out[0, 2] += move
     return out
 
 
 # ---------------------------------------------------------------------------
 # 10.  MAIN
 # ---------------------------------------------------------------------------
+def country_scope():
+    """Affected countries = those with ACTIVE / ONGOING transmission and not
+    formally closed.  Single imported / recovered cases are excluded and the
+    exclusion is stated.  Status is read from spread_summary.json, which is the
+    INSP / WHO / Africa CDC-derived record in this repository."""
+    banner("0.  COUNTRY SCOPE")
+    recs = json.load(open(os.path.join(REPO, "data", "spread-summaries",
+                                       "spread_summary.json")))
+    ug = list(csv.DictReader(open(os.path.join(
+        REPO, "data", "processed", "uganda", "numerical_data_uganda_cases.csv"))))
+    ug_last_case = max(r["date"] for r in ug if int(r["new_confirmed_cases"]) > 0)
+    ug_end = max(r["date"] for r in ug)
+    included = []
+    for r in recs:
+        if r.get("location_level") != "country":
+            continue
+        c, st = r["location"], r["status"]
+        last = r.get("last_confirmed_case_date")
+        if c == "DRC":
+            note = "INCLUDED - active, seven affected provinces, 62/167 health zones"
+            included.append(c)
+        elif c == "Uganda":
+            note = ("EXCLUDED - chain FORMALLY CLOSED.  spread_summary.json "
+                    "(Africa CDC executive situation briefs No. 75 and No. 76): "
+                    "'Uganda's Ministry of Health declared its outbreak over on "
+                    "28 July 2026 so that Uganda's figures are retained only as "
+                    "historical cumulative totals'.  The country record carries "
+                    f"status 'ended', last confirmed case {last}; the in-repo dashboard "
+                    f"(data/processed/uganda/) shows 0 new confirmed cases on every "
+                    f"day from {ug_last_case} to its last update {ug_end}, "
+                    "cumulative frozen at 20 confirmed cases / 2 deaths, 18 "
+                    "recoveries, 0 current admissions, 0 active contacts under "
+                    "follow-up and 821/831 contacts having completed 21-day "
+                    "follow-up.  Two full 42-day EVD periods have elapsed since "
+                    f"{ug_last_case}.  No series is available to anchor on and "
+                    "there is no ongoing transmission to forecast a turn in.")
+        elif c == "France":
+            note = (f"EXCLUDED - single imported case ({last}), status 'ended', "
+                    "no local transmission.")
+        elif c == "Germany":
+            note = ("EXCLUDED - single imported medevac case (US humanitarian "
+                    "worker evacuated from Bunia to Frankfurt University "
+                    "Hospital), no local transmission, no case dates recorded, "
+                    "and Germany does not appear in WHO's country summary table.")
+        else:
+            note = f"status {st}"
+        print(f"  {c:<10} status={st:<8} last confirmed case={str(last):<12}\n"
+              f"      {note}\n")
+    print(f"  -> countries carried into the forecast: {included}  "
+          f"({len(included)} x 40 = {40 * len(included)} rows)")
+    return included
+
+
 def main():
+    country_scope()
     cc, dd = load_series()
     start, end = min(cc), max(cc)
     assert end == ANCHOR_DATE, f"series ends {end}, expected {ANCHOR_DATE}"

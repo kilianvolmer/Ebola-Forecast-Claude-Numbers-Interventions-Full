@@ -723,3 +723,139 @@ which is also why the case rate rises less than the death rate.
 | DRC case reporting rate | 0.570 | **0.580** |
 | DRC death reporting rate | 0.615 | **0.635** |
 | DRC cases `unreported_this_week` | 0.568 | **0.555** |
+
+## 7. How the prior forecasts are tracking
+
+Against the realised **7 200 cases / 3 475 deaths at 2026-09-12**. Every prior run whose horizon
+lands on **2026-09-13** is scored below. The anchor is **one day short** of that target, so the
+strictly comparable figure is the realised value plus one day at the current rate —
+**≈ 7 285 cases / 3 518 deaths** — and both readings are given.
+
+| issued | h | metric | median | 50 % | 90 % | vs 7 200 / 3 475 (09-12) | vs ≈7 285 / ≈3 518 (09-13) |
+|---|---|---|---|---|---|---|---|
+| 2026-09-08 | +1 | cases | 7 277 | 7 210–7 421 | 7 096–7 676 | +1.07 %, inside 90 % | **−0.11 %, inside 50 %** |
+| 2026-09-08 | +1 | deaths | 3 487 | 3 449–3 577 | 3 384–3 710 | +0.35 %, inside 50 % | **−0.88 %, inside 50 %** |
+| 2026-09-01 | +2 | cases | 7 074 | 7 003–7 273 | 6 859–7 543 | −1.75 %, inside 50 % | −2.90 %, inside 90 % |
+| 2026-09-01 | +2 | deaths | 3 473 | 3 431–3 593 | 3 343–3 738 | −0.06 %, inside 50 % | −1.28 %, inside 50 % |
+| 2026-08-25 | +3 | cases | 7 300 | 7 111–7 630 | 6 820–8 102 | +1.39 %, inside 50 % | +0.21 %, inside 50 % |
+| 2026-08-25 | +3 | deaths | 3 614 | 3 504–3 793 | 3 339–4 046 | +4.00 %, inside 90 % | +2.73 %, inside 50 % |
+| 2026-08-18 | +4 | cases | 8 143 | 7 717–8 803 | 7 114–9 849 | +13.10 %, inside 90 % | +11.78 %, inside 90 % |
+| 2026-08-18 | +4 | deaths | 4 063 | 3 835–4 412 | 3 512–4 962 | +16.92 %, **below the 90 % floor** | +15.49 %, just inside 90 % |
+
+**Four lessons, all of which are already built into this run.**
+
+1. **One-week-ahead accuracy is now good, and it was good for the wrong reason.** The 2026-09-08
+   case median missed the day-adjusted target by **0.11 %** — but its two *components* were both
+   badly centred and cancelled. It assumed Ituri flat (`r_I` centred at −0.0020) and the extension
+   growing at +0.0205/day; realised, **Ituri fell at −0.0290** and **the extension grew at
+   +0.0549**. The national total was right because the errors were equal and opposite. This run
+   therefore re-centres **both** components on their realised seven-day rates rather than carrying
+   the previous centres forward, which is why `r_I` moves −0.0020 → −0.0240 and `r_E0` moves
+   +0.0205 → +0.0455.
+2. **The +4 horizon issued during the mid-August surge was too high, and the death leg worst.**
+   The 2026-08-18 +4 death median overshot by 15–17 % and its lower 90 % bound only just contains
+   the outcome. That is the systematic error this model damps: the extension's rate relaxes toward
+   `r_∞` and a `consolidation` branch carries 0.28 of the mass. It is also why the +4 median here
+   (9 928) sits at only the **43.6th percentile** of its own distribution with the flat baseline at
+   27.0 % — the distribution is deliberately right-skewed rather than centred high.
+3. **The 2026-09-08 turning-point call was correct.** It put 0.84 on `continued_trend` for DRC cases
+   at +1. Realised, the weekly growth factor came in at ×1.014 against a then-current ×1.048, a
+   ratio of 0.968 — inside the ±7 % tolerance, so `continued_trend` is what happened. The regime
+   classifier is behaving as designed.
+4. **The 2026-09-08 death-lag diagnosis was vindicated.** That run declined to follow the falling
+   death series down, attributing its softness to the case-to-death reporting lag rather than a
+   turn (its 21-day death fit was −0.0142/day and it deliberately placed that baseline at the 7.9th
+   percentile). One week later the death fits have **flipped positive at 10, 12, 14, 17 and 21
+   days** and the marginal CFR recovered 0.471 → 0.503. The +4 death median was 4 365 for 10-04;
+   this run's is 4 793 for 10-11, an implied ~48/day against the realised 42.9/day — a deliberate,
+   now-evidenced continuation of that call.
+
+**Spillover and Uganda.** No neighbour recorded an importation in the week: `spread_summary.json`
+still carries only Uganda (`ended`), France (`ended`) and Germany (medevac-only) outside the DRC,
+and WHO external sitrep 17 confirms Uganda unchanged at 20/2 with status `ended`. The 2026-09-08
+`ANY_NEIGHBOUR imported +1 = 0.155` was therefore a correct low call on a non-event; single weeks
+cannot discriminate much at these rates, which is why §3.3 is calibrated against the 120-day
+Laplace benchmark rather than against week-to-week outcomes.
+
+**A limitation that cannot be scored, stated plainly.** The published DRC series is a *running
+cumulative by confirmation date*, not a line list by onset date, and the cohort week ending
+2026-09-06 closed at exactly 504 + 82 = **586** — i.e. **no retrospective revision of that window
+was observed at all**. Late-confirmed cases land on the day they are confirmed, not the day they
+occurred, so §3.5's `late_report_fraction` is not directly verifiable against this data structure.
+It is estimated from the right-truncation geometry (6/7 days in hand), the laboratory turnaround
+evidence and the community-vs-CTE death split, and should be read as a statement about the cohort's
+*true* cases, not as a prediction of a visible revision to the published series.
+
+**What changed since 2026-09-08.** (i) The extension overtook Ituri and is now 51.5 % of national
+incidence, with a second consecutive week of +0.044 to +0.055/day growth that survived a laboratory
+control (North Kivu positivity 18.1 → 24.4 % on fewer samples). (ii) Ituri's decline **deepened**
+from flat to −0.029/day on a widening testing net. (iii) A **seventh province, Sud Ubangi**, was
+reached on 10 September across the river corridor — the single structural change of the week, and
+the whole source of the Republic-of-the-Congo (+62 %) and CAR (+13 %) spillover uplift. (iv) The
+death series caught up: fits flipped positive at 10–21 days, exactly as the last run predicted.
+(v) National surveillance recovered on every indicator (throughput +11.9 %, positivity −1.8 pts,
+POE completeness 78.9 → 90.6 %, verification to 91.1 %, community-death share 76.0 → 68.3 %), so
+both DRC reporting rates **rise** for the first time in the series. (vi) The BDBV reference CFR
+band was re-verified and is **lower** than the one used last week (0.330–0.548 against 0.400–0.548),
+which caps how far the case reporting rate may be lifted.
+
+## 8. Principal risks to this forecast
+
+1. **The extension's rate may be a detection artefact after all — or may be understated.** Two
+   weeks of +0.044 to +0.055/day in North Kivu is no longer dismissible as one week's noise, and
+   the positivity blow-out (18.1 → 24.4 % on 2.9 % fewer samples) argues it is real and
+   *under*-counted. But North Kivu's laboratory net is the narrowest of the three large provinces
+   and its CREC actors are **unpaid for three months**; a burst of catch-up confirmations from
+   Butembo/Beni not documented as a harmonisation would overstate `r_E0`. The `consolidation`
+   branch (p = 0.28), the relaxation toward `r_∞` and the deep lower tail (+4 cumulative 5th
+   percentile 9 143, below the flat baseline) price this. The 28-day fit sits at the 37.6th
+   percentile and the 35-day fit at the 24.9th, so the distribution still takes a genuine national
+   plateau seriously.
+2. **WHO's own 21-day block comparison points the other way (−5.3 %).** The most authoritative
+   single statement in the repository this week says national incidence *fell* between the two most
+   recent 21-day periods. This run's rising median rests on the 7-, 14- and 21-day within-window
+   fits and on the component structure, not on that block comparison; if the block comparison is
+   the better summary, the +4 median of 9 928 is roughly 3 % high and the truth is nearer the flat
+   baseline (9 669, the 27.0th percentile). This is the principal reason `peak_decline` (0.19)
+   exceeds `reacceleration` (0.10) at +4.
+3. **The Ituri decline may not be the good news it looks like.** Ituri's falling positivity on a
+   widening net is the strongest evidence for a genuine decline anywhere in the data — but on
+   12 September **three of five bodies intercepted at its points of control passed without any swab
+   document** (40 % swabbed in Ituri, 50 % nationally), three of its points of control were closed
+   by a **pay strike**, and the Avakubi crossing remains blocked by insecurity. If community deaths
+   are escaping ascertainment faster than the case net is widening, part of the measured decline is
+   a measurement loss. §3.4's case reporting rate is lifted only +0.010 partly for this reason.
+4. **Sud Ubangi is invisible, and its index case moved for two months undetected.** The province
+   transmits **no alert data at all**, appears in no POE, IPC, case-management, risk-communication
+   or logistics table, and its contact listing was still under way on 11 September. A chain running
+   **South Kivu → Kisangani → Bulu** over sixty days is direct evidence that the surveillance system
+   can miss a long-range transfer entirely. The Republic-of-the-Congo and CAR probabilities are
+   raised for exactly this, and the +10 % margin held over the Laplace benchmark is held for it —
+   but if a second river-corridor introduction is already in train, those probabilities are low,
+   not high. Neither direction is measurable this week.
+5. **The death leg could still overshoot or undershoot.** The lagged-death construction rests on a
+   **measured** 68.3/31.7 same-day/lagged split, but that split moved 7.7 points in one week
+   (76.0 → 68.3) and Ituri's marginal CFR of 0.557 against North Kivu's 0.472 is the reverse of
+   last week's ordering. If the community-swab share reverts toward 0.76 while North Kivu's lagged
+   deaths land, the +4 death median of 4 793 is low; the 90 % upper bound of 5 469 accommodates a
+   marginal CFR near 0.55 throughout, and the lower bound of 4 407 a sustained 0.43.
+6. **Alert-flow instability still exceeds any fit's standard error.** Daily alert volumes swung
+   1 508 → 2 140 → 1 941 → 2 254 → 1 923 → 1 978 with verification between 64.9 % and 91.1 % inside
+   five days, alerts came from only five of seven provinces on 10 September, and the INSP report of
+   **12 September contradicts itself** on the national contact-follow-up rate (88.0 % vs 91.3 %).
+   The 85.14/day anchor rate therefore carries more measurement error than the 21-day fit's s.e. of
+   0.0050 implies, which is why the intervals are wide rather than the medians far from baseline.
+7. **Uganda's dashboard is seven weeks stale** (last updated 2026-07-28, "49 days ago"). Its 20/2
+   anchor is carried forward because no in-repo source records any change and WHO ext. sitrep 17
+   confirms no new case to 6 September; but a re-importation already under way would not yet appear,
+   and the Laplace hazard mechanically *falls* with every quiet week regardless of the true risk.
+   The corridor has rotated from the quiet Ituri/West Nile axis to the active Beni–Mutwanga–Kasindi
+   axis, and that rotation is priced only by declining to discount further — not by an added
+   multiplier, which would have been invented rather than measured.
+8. **The revised CFR band is a judgement about which comparator applies.** The re-verified
+   confirmed-case CFR of the two historical BDBV outbreaks is 33–40 %, well below this outbreak's
+   observed 48.3 %. This run reads the excess as case under-ascertainment plus genuinely worse care
+   capacity at this scale, and lands the implied true CFR at 44.1 %. If instead the true CFR really
+   is near the historical 37 %, the DRC case reporting rate should be nearer 0.49 than 0.580, every
+   underreporting factor rises by ~18 %, and the numbers intervals should be wider still. The 90 %
+   lower bound of 0.400 on the case rate is set deep for precisely this reason.

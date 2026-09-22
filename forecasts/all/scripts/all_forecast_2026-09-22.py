@@ -581,7 +581,7 @@ SHAPE_W = {("DRC", "cases"): [0.670, 0.185, 0.093, 0.052],
            ("Uganda", "cases"): [0.620, 0.205, 0.106, 0.069],
            ("Uganda", "deaths"): [0.560, 0.225, 0.133, 0.082]}
 MQ = [0.28, 0.58, 1.00, 1.55, 2.60]        # delay-shape multiplier at the 5 quantiles
-CAP_FRAC = 0.940
+CAP_FRAC = 0.950                           # ceiling on the SHARED scale, not on u0 alone
 LR_HORIZ = [(h, d) for h, d, _ in HORIZONS]
 
 fu_rows = []
@@ -601,7 +601,14 @@ for ctry in ("DRC", "Uganda"):
             s = MQ[i] * rho_q[i] / rho_med
             if recov > 0:
                 s = min(s, (CAP_FRAC - perm_q[i]) / recov)
-            s_q.append(max(s, 0.0))
+            s = max(s, 0.0)
+            # the delay-shape multiplier must be NON-DECREASING across the five
+            # quantiles, otherwise the sorted quantile vectors of u0, late_+k and
+            # still_+k would be built from different draws and the coherence
+            # identities would no longer hold index by index.
+            if s_q:
+                s = max(s, s_q[-1])
+            s_q.append(s)
         u0 = sorted(perm_q[i] + recov * s_q[i] for i in range(5))
         rows = [("unreported_this_week", 0, CURRENT_WEEK_ENDING, u0)]
         for k in range(4):

@@ -558,6 +558,27 @@ def main():
         i = len(dc) - 1 - off
         print(f"     {dc[i]}   Rt = {Rd[i]:.3f}  [{Rd_lo[i]:.3f}, {Rd_hi[i]:.3f}]")
 
+    # Sub-critical EXCURSIONS: days whose 95% Rt interval lies entirely below 1.
+    # The empirical base rate this forecast works against -- this outbreak has
+    # gone sub-critical before and reverted.
+    runs, cur = [], None
+    for i, day in enumerate(dc):
+        sub = (not math.isnan(Rc_hi[i])) and Rc_hi[i] < 1.0
+        if sub and cur is None:
+            cur = [day, day, Rc[i], day]
+        elif sub:
+            cur[1] = day
+            if Rc[i] < cur[2]:
+                cur[2], cur[3] = Rc[i], day
+        elif cur is not None:
+            runs.append(cur)
+            cur = None
+    if cur is not None:
+        runs.append(cur)
+    print("\n   sub-critical Rt excursions (95% interval entirely below 1)")
+    for a, b, rmin, dmin in runs:
+        print(f"     {a} .. {b}   minimum Rt {rmin:.3f} on {dmin}")
+
     print("\n   log-linear growth r on daily incidence ending at the anchor")
     fits = {}
     for win in (10, 14, 21, 28):
@@ -924,11 +945,20 @@ CONFOUNDERS = [
     ("North Kivu weekly counts are violently unstable",
      "BOTH ways -- the dominant source of horizon uncertainty",
      "Provincial weekly totals (spread_summary.json INSP daily splits): North "
-     "Kivu 114 -> 172 -> 267 -> 133 over the four weeks to 2026-09-19.  "
-     "Week-over-week ratios 1.51, 1.55, 0.50; sd of the log ratio ~0.64, about "
+     "Kivu 121 -> 172 -> 267 -> 133 over the four weeks to 2026-09-19.  "
+     "Week-over-week ratios 1.43, 1.55, 0.50; sd of the log ratio ~0.63, about "
      "five times the national reporting-noise band.  A single NK week decides "
      "the national direction, so neither the September surge nor its collapse "
      "can be read as an established regime."),
+    ("This outbreak has gone sub-critical before and reverted",
+     "UP -- the empirical base rate against reading the anchor week as a peak",
+     "Cori Rt on the in-repo daily series: the 95% interval lies entirely below "
+     "1 on 5-7 Aug (minimum 0.885), on 24-31 Aug (minimum 0.811 [0.739, 0.883] "
+     "on 27 Aug -- DEEPER and TIGHTER than the anchor reading) and again on "
+     "17-19 Sep (0.833 [0.758, 0.908]).  The late-August excursion was followed "
+     "by a return to Rt 1.063 within sixteen days.  Two reverting sub-critical "
+     "episodes in seven weeks is why `peak_decline` carries less mass than "
+     "`plateau` or `reacceleration` at every horizon."),
     ("WHO's own 21-day read still says North Kivu is INTENSIFYING",
      "UP -- and it predates the newest week",
      "spread_summary.json, WHO weekly external situation report 18, data as of "
@@ -1055,7 +1085,7 @@ CONFOUNDERS = [
 #                  positivity => the reported level is ascertainment-capped, so
 #                  m is centred just below zero with an upward skew supplied by
 #                  the separate ascertainment-recovery shock.
-#   North Kivu   : 114 -> 172 -> 267 -> 133.  4-week slope +0.090/wk; last step
+#   North Kivu   : 121 -> 172 -> 267 -> 133.  4-week slope +0.077/wk; last step
 #                  -0.69.  Positivity halved (real decline) but WHO's 13 Sep
 #                  read is "sharp and sustained increase", CTE 95.6% occupancy,
 #                  community alerts 35-67% of expected, IPC scorecard 17.6%.

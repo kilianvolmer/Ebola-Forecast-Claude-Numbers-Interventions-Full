@@ -3,7 +3,7 @@ forecast_date,anchor_date,days_from_anchor,source_countries,neighbour_country,ev
 2026-09-29,2026-09-26,8,DRC,South Sudan,local_transmission,+1,2026-10-04,0.004
 2026-09-29,2026-09-26,15,DRC,South Sudan,imported_case,+2,2026-10-11,0.077
 2026-09-29,2026-09-26,15,DRC,South Sudan,local_transmission,+2,2026-10-11,0.013
-2026-09-29,2026-09-26,22,DRC,South Sudan,imported_case,+3,2026-10-18,0.111
+2026-09-29,2026-09-26,22,DRC,South Sudan,imported_case,+3,2026-10-18,0.110
 2026-09-29,2026-09-26,22,DRC,South Sudan,local_transmission,+3,2026-10-18,0.026
 2026-09-29,2026-09-26,29,DRC,South Sudan,imported_case,+4,2026-10-25,0.142
 2026-09-29,2026-09-26,29,DRC,South Sudan,local_transmission,+4,2026-10-25,0.040

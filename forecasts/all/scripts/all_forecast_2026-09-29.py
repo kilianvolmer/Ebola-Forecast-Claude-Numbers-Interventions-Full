@@ -135,6 +135,15 @@ R_E_MU, R_E_SD, R_E_LO, R_E_HI = -0.0210, 0.0222, -0.072, +0.036
 # damping target: the 28 / 35 / 42-day fits (-0.0165 / -0.0095 / -0.0080)
 R_INF_MU, R_INF_SD, R_INF_LO, R_INF_HI = -0.0090, 0.0126, -0.040, +0.024
 TAU_LO, TAU_HI = 10.0, 26.0               # relaxation time (days)
+# WEEK-CENTRING CORRECTION (the main methodological change of this run).  LAM_I0/LAM_E0 are the
+# ANCHOR WEEK's AVERAGE daily confirmations, which belong to the week's midpoint, 3 days before
+# the anchor day, not to the anchor day itself.  Integrating forward from the week average as
+# though it were the day-0 level over-states the starting level by exp(3|r|) ~ 7 %.  The
+# 2026-09-22 run made exactly that error and its +1 median came in 9.4 % HIGH (494 over 8 days
+# against a realised 56.43/day, i.e. ~451).  Back-projecting each component's week average to
+# the anchor day with its own rate removes the bias; it also makes the model reproduce the
+# observed week-on-week ratio when the fitted rate is held constant.
+WEEK_CENTRE = 3.0
 
 # change point: three evidence-named branches
 P_CHANGE = 0.54
@@ -195,7 +204,10 @@ for _nm, p, di, de in BRANCH:
 
 # integrate the two-component latent daily path
 flow = np.empty((N, MAXD))
-li = np.full(N, LAM_I0); le = np.full(N, LAM_E0)
+li0 = LAM_I0 * np.exp(WEEK_CENTRE * r_i)      # component level ON the anchor day
+le0 = LAM_E0 * np.exp(WEEK_CENTRE * r_e)
+LAM_ANCHOR = li0 + le0                        # model day-0 level (per draw)
+li = li0.copy(); le = le0.copy()
 for t in range(1, MAXD + 1):
     decay = np.exp(-(t - 1) / tau)
     shift = (t > cp_t)
@@ -241,7 +253,10 @@ print(f"  forecast_date {FCAST_DATE}   anchor {ANCHOR_DATE}  {C0} cases / {D0} d
       f"(crude CFR {D0/C0:.4f})")
 print(f"  horizons {[(h,d,n) for h,d,n in HORIZONS]}   current_week_ending {CURRENT_WEEK_ENDING}")
 R_PRE_MU = (LAM_I0 * R_I_MU + LAM_E0 * R_E_MU) / LAM0
-print(f"  lambda0 = {LAM0:.4f}/day (Ituri {LAM_I0:.4f} + extension {LAM_E0:.4f})")
+print(f"  lambda0 (anchor-WEEK average) = {LAM0:.4f}/day "
+      f"(Ituri {LAM_I0:.4f} + extension {LAM_E0:.4f})")
+print(f"  week-centred level ON the anchor day: median {float(np.median(LAM_ANCHOR)):.4f}/day "
+      f"(x{float(np.median(LAM_ANCHOR))/LAM0:.4f} of the week average)")
 print(f"  incidence-weighted anchor rate r = {R_PRE_MU:+.5f}/day = x{math.exp(7*R_PRE_MU):.4f}/week,"
       f" Rt = {Rt(R_PRE_MU):.3f}   (median g_now = {np.median(g_now):.4f})")
 
@@ -277,8 +292,10 @@ def qrow(x, floor=None, med_override=None):
 num_rows = []
 QNEW_C = [qrow(new_c[:, k], floor=0, med_override=med_new_c[k]) for k in range(4)]
 QNEW_D = [qrow(new_d[:, k], floor=0, med_override=med_new_d[k]) for k in range(4)]
-QCUM_C = [qrow(cum_c[:, k], floor=C0, med_override=med_cum_c[k]) for k in range(4)]
-QCUM_D = [qrow(cum_d[:, k], floor=D0, med_override=med_cum_d[k]) for k in range(4)]
+# cumulative quantiles are the quantiles of the cumulative DISTRIBUTION -- they do not add,
+# except at +1 where cumulative is a monotone function of the +1 new count (enforced below).
+QCUM_C = [qrow(cum_c[:, k], floor=C0) for k in range(4)]
+QCUM_D = [qrow(cum_d[:, k], floor=D0) for k in range(4)]
 # +1 cumulative MUST equal anchor + (+1) new at EVERY quantile (identity on every path)
 QCUM_C[0] = [C0 + z for z in QNEW_C[0]]
 QCUM_D[0] = [D0 + z for z in QNEW_D[0]]
@@ -302,7 +319,13 @@ for k, (hl, _d, _n) in enumerate(HORIZONS):
 # ======================================================== 3.2 TURNING POINTS
 print(); print(line); print("3.2 TURNING POINTS"); print(line)
 TOL = math.log(1.07)
-S_LAG = [0.70, 0.83, 0.91, 0.96]
+# No extra death-regime attenuation is applied this run.  In previous runs S_LAG discounted the
+# death regime by hand because 37 % of confirmed deaths lag the case they belong to by ~7 days.
+# That lag is now carried STRUCTURALLY: the death level is the W_SAME/(1-W_SAME) blend of the
+# latent path at t and at t-7, and both the "now" and the "+k" reference levels are built from
+# the same blend, so a change point reaches the death series diluted by (1 - W_SAME) = 0.371 on
+# its own.  Applying S_LAG as well would double-count it.
+S_LAG = [1.0, 1.0, 1.0, 1.0]
 
 def classify(gbar, gn):
     """Regime by the NET change of the weekly growth factor at the ENDPOINT of +k against
@@ -330,9 +353,16 @@ def round_to_one(p):
 tp_rows, case_any = [], []
 gbar_c, gbar_d = [], []
 for k, (_l, _d, nd) in enumerate(HORIZONS):
-    gbar_c.append((flow[:, nd - 1] / LAM0) ** (7.0 / nd))
-    mu_now = W_SAME * LAM0 + (1.0 - W_SAME) * float(PRE_ANCHOR[-6])
-    mu_h = W_SAME * lam_at(nd) + (1.0 - W_SAME) * lam_at(nd - 7)
+    # regimes are measured against the MODEL's own day-0 level, week-centred, so the
+    # comparison is like-for-like (a week average against a point level would bias gbar).
+    gbar_c.append((flow[:, nd - 1] / LAM_ANCHOR) ** (7.0 / nd))
+    lam_m7 = li0 * np.exp(-7.0 * r_i) + le0 * np.exp(-7.0 * r_e)   # model level at day -7
+    mu_now = W_SAME * LAM_ANCHOR + (1.0 - W_SAME) * lam_m7
+    def lam_mod(day):
+        if day <= 0:
+            return li0 * np.exp(day * r_i) + le0 * np.exp(day * r_e)
+        return flow[:, min(day, MAXD) - 1]
+    mu_h = W_SAME * lam_mod(nd) + (1.0 - W_SAME) * lam_mod(nd - 7)
     gbar_d.append((mu_h / mu_now) ** (7.0 / nd))
 
 for k in range(4):
@@ -617,7 +647,8 @@ write("future_underreporting", fu_rows)
 print(); print(line); print("BENCHMARK PLACEMENT of the +4 cumulative case distribution"); print(line)
 xs4 = np.sort(cum_c[:, 3])
 def pct(v): return float(np.searchsorted(xs4, v)) / len(xs4)
-def expo(r, base=LAM0, days=29, c0=C0):
+LAM_A_MED = float(np.median(LAM_ANCHOR))
+def expo(r, base=LAM_A_MED, days=29, c0=C0):
     return c0 + (base * (math.exp(r * days) - 1.0) / r if abs(r) > 1e-9 else base * days)
 for lab, val in (
         ("17-day fit r=-0.0275", expo(-0.0275)),
@@ -630,17 +661,20 @@ for lab, val in (
         ("14-day fit r=-0.0174", expo(-0.0174)),
         ("35-day fit r=-0.0095", expo(-0.0095)),
         ("42-day fit r=-0.0080", expo(-0.0080)),
-        ("flat 7-increment baseline 56.43/d", C0 + LAM0 * 29),
+        ("flat 7-increment baseline 56.43/d (no decline at all)", C0 + LAM0 * 29),
         ("medRxiv ensemble w=0.85 on the flat baseline",
          0.85 * (C0 + LAM0 * 29) + 0.15 * expo(-0.0258)),
+        ("week-on-week r=-0.02544 WITHOUT the week-centring correction",
+         C0 + LAM0 * (math.exp(-0.02544 * 29) - 1.0) / -0.02544),
         ("this run median", med_cum_c[3])):
     print(f"  {lab:<48} {val:8.0f}   percentile {pct(val):6.1%}")
 print(f"  90 % band +4 cumulative cases  {QCUM_C[3][0]}-{QCUM_C[3][18]}")
 xs4d = np.sort(cum_d[:, 3])
 D0RATE = 202 / 7.0
+D0A = D0RATE * math.exp(WEEK_CENTRE * R_PRE_MU)
 for lab, v in (("flat death baseline 28.86/d", D0 + D0RATE * 29 * RETRO_D),
-               ("21-day death fit r=-0.0295", D0 + D0RATE * (math.exp(-0.0295*29)-1)/-0.0295),
-               ("week-on-week death r=-0.01477", D0 + D0RATE * (math.exp(-0.01477*29)-1)/-0.01477)):
+               ("21-day death fit r=-0.0295", D0 + D0A * (math.exp(-0.0295*29)-1)/-0.0295),
+               ("week-on-week death r=-0.01477", D0 + D0A * (math.exp(-0.01477*29)-1)/-0.01477)):
     print(f"  {lab:<48} {v:8.0f}   percentile "
           f"{float(np.searchsorted(xs4d, v))/len(xs4d):6.1%}")
 print("\nmodel complete")

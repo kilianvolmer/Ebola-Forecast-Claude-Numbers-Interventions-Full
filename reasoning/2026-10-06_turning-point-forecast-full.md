@@ -187,7 +187,7 @@ North Kivu is the fastest-rising component and the one expanding geographically:
 * deaths, same windows: −0.06379, −0.26596, +0.06062, +0.10793, −0.23727, −0.30598 → **sd = 0.177394**
 * conservatism margin **+0.010** (only six clean windows are available), then rounded **up** to the 0.01 grid: **k(cases) = 0.19**, **k(deaths) = 0.19**
 
-Both are wider than last round (0.17 / 0.19→0.19). A wider band makes `continued_trend` easier and every change regime harder, so it works **against** the direction of this round's update. `band(h) = k·√h_eff` (random-walk scaling).
+Against last round these move 0.17 → **0.19** for cases (wider, because the sharp 13–19 and 20–26 September down-weeks are now inside the clean-window) and 0.20 → **0.19** for deaths (marginally narrower). The widening on the cases side works **against** the direction of this round's update, since a wider band makes `continued_trend` easier and every change regime harder. `band(h) = k·√h_eff` (random-walk scaling).
 
 ---
 
@@ -325,7 +325,7 @@ So for scenario k at horizon h:
 
 *(Counts are the weekly windows implied by the log boundaries applied to the anchor windows of 453 and 228.)*
 
-**Read these count bands before reading the probabilities.** At +4 `continued_trend` means **579–1 097 confirmed cases in the week ending 2026-11-01** — against a 2026 maximum of 634 in any clean week and 808 in the dump week. `continued_trend` is therefore the *most severe* of the four labels at the long horizons, not a reassuring one. Conversely `plateau` at +4 spans 306–579, i.e. anything from a 32 % fall to a 28 % rise: it should be read as **"the current climb has substantially stalled relative to its current pace"**, not as "the curve is exactly flat". That width is the price of a classifier that has to share confounded mass honestly rather than dumping it into `continued_trend`.
+**Read these count bands before reading the probabilities.** At +4 `continued_trend` means **579–1 097 confirmed cases in the week ending 2026-11-01** — against a 2026 peak of **656** in any trailing week not inflated by the 22 July harmonisation dump (the 7 days ending 2026-08-17: 5 105 − 4 449), and 887 in the worst trailing week that contains it (7 days ending 2026-07-27: 3 360 − 2 473). `continued_trend` is therefore the *most severe* of the four labels at the long horizons, not a reassuring one. Conversely `plateau` at +4 spans 306–579, i.e. anything from a 32 % fall to a 28 % rise: it should be read as **"the current climb has substantially stalled relative to its current pace"**, not as "the curve is exactly flat". That width is the price of a classifier that has to share confounded mass honestly rather than dumping it into `continued_trend`.
 
 ### 5.5 Worked example — cases, +1, so every CSV value can be traced
 
@@ -376,7 +376,7 @@ Change probabilities are 0.54, 0.51, 0.52, 0.54 against the cases' 0.52, 0.52, 0
 
 **`plateau` 0.40 → 0.34** is the leading change mode throughout, for a specific mechanism as well as for the shared plateau argument: with **70.2 %** of confirmed deaths detected *by* post-mortem swab, the death curve tracks swab coverage as much as mortality, and swab coverage is failing daily — 10 to 27 Ituri bodies unswabbed per day at the turn of the month for want of inputs, teams and transport at Mandima, Kilo, Nia-Nia, Damas and Fataki, with resistance at Bambu, Rwampara, Mangala and Fataki and a swab defeated at Katwa. That is a direct mechanism for the death curve to stop rising without mortality having changed.
 
-**`peak_decline` 0.06 → 0.10** is slightly below the cases values at +3 and +4, pulled up at the short end by the lag echo (−0.0208): the anchor window's deaths rose 7.0 log points more than its cases, and 29.8 % of deaths arrive through the lagging treatment-centre channel, so a partial reversion is owed. **`reacceleration` 0.08 → 0.10** tracks cases; at +4 it would take more than **615** confirmed deaths in a week, against 228 now and a maximum of 356 in any clean week.
+**`peak_decline` 0.06 → 0.10** is slightly below the cases values at +3 and +4, pulled up at the short end by the lag echo (−0.0208): the anchor window's deaths rose 7.0 log points more than its cases, and 29.8 % of deaths arrive through the lagging treatment-centre channel, so a partial reversion is owed. **`reacceleration` 0.08 → 0.10** tracks cases; at +4 it would take more than **615** confirmed deaths in a week, against 228 now and a peak of **367** in any trailing week not inflated by the 22 July dump (the 7 days ending 2026-08-16: 2 378 − 2 011).
 
 ### 6.3 Sensitivity — what could move these numbers, and what cannot
 
@@ -426,7 +426,7 @@ The prior round (`forecasts/turning_points/2026-09-29_full.csv`, anchor 2026-09-
 3. **The classifier was generalised to a positive reference** (§5.1). This was forced, not chosen, and it reduces exactly to the prior rule when g₀ < 0.
 4. **The deaths scenario offset was added** (§5.2, judgement call 3b) so that the two metrics' probabilities differ only through features that are genuinely metric-specific. Without it the deaths numbers would have carried a bookkeeping artefact.
 5. **The shrinkage rule for g₀ was deliberately NOT re-tuned** even though it now pulls against the data. Re-tuning a rule in the round where it becomes inconvenient is how a forecast drifts; instead the whole range is shown in §6.3 and the reader can see exactly what the choice buys.
-6. **The band was re-estimated, not carried**: k rose 0.17 → 0.19 (cases) and held at 0.19 (deaths) because the 13–19 and 20–26 September down-weeks are now inside the clean-week window. This again works **against** the direction of this round's update, since a wider band makes every change regime harder to declare.
+6. **The band was re-estimated, not carried**: k went 0.17 → **0.19** for cases and 0.20 → **0.19** for deaths, because the sharp 13–19 and 20–26 September down-weeks are now inside the clean-window. The widening on the cases side again works **against** the direction of this round's update, since a wider band makes every change regime harder to declare.
 7. **The pillar-non-reporting hazard was raised 0.07 → 0.08** on the explicit Africa CDC statements that it is carrying values forward for missing national indicators on three separate days of the window.
 
 ---

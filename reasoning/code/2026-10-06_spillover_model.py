@@ -394,8 +394,11 @@ def write_csv(path: str) -> None:
                     f"+{k + 1}", HORIZON_DATES[k].isoformat(),
                     f"{report(series[k]):.3f}",
                 ]))
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
+    # CRLF to match every other forecast CSV in this repository (the prior
+    # spillover scripts wrote via csv.writer with newline="", whose default
+    # line terminator is \r\n).  newline="" stops Python translating it again.
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write("\r\n".join(lines) + "\r\n")
 
 
 # --------------------------------------------------------------------------
@@ -476,7 +479,7 @@ def diagnostics() -> None:
 
 def self_check(path: str) -> None:
     with open(path, encoding="utf-8") as fh:
-        lines = [l.rstrip("\n") for l in fh if l.strip()]
+        lines = [l.rstrip("\r\n") for l in fh if l.strip()]
     assert lines[0] == HEADER, "header mismatch"
     rows = [l.split(",") for l in lines[1:]]
     assert len(rows) == 80, "row count %d != 80" % len(rows)

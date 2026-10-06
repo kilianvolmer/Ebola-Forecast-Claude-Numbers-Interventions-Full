@@ -120,10 +120,13 @@ PSI_LAG_W         = 0.75   # weight on the SAME window in the deaths lag blend.
                            # 2024 onset-to-death 9.3 d still motivates a lagged
                            # component for the intra-CTE deaths.
 PSI0              = None   # set by rule in section 6: inside [2-wk pool, 5-wk pool]
-PSI_DRIFT         = 0.0012 # per step. Derived (not free) in section 6 from the
-                           # projected shift in provincial composition toward
-                           # North Kivu, whose cumulative CFR is 59.1% against
-                           # Ituri's 46.0%.
+PSI_DRIFT         = None   # per step -- DERIVED in section 6 from the projected
+                           # shift in provincial composition toward North Kivu,
+                           # whose cumulative CFR is 59.1% against Ituri's 46.0%.
+PSI_DRIFT_DAMP    = 0.50   # the one judgement in that derivation: the composition
+                           # shift rests on the already-damped provincial rates
+                           # and the provincial CFRs are CUMULATIVE, not incident,
+                           # ratios, so only half of the implied drift is taken.
 
 # --- simulation: dispersion and dependence --------------------------------------
 SD_LEVEL1   = 0.135  # log sd of the step-1 level shock, drawn once per path and
@@ -531,19 +534,19 @@ rule("6. DEATHS")
 
 say(f"Lag blend: psi'_t = deaths_t / ({PSI_LAG_W}*cases_t + {1-PSI_LAG_W:.2f}*cases_(t-1))")
 say("week ending   same-window psi   lag-blended psi'")
-psis, nums, dens = [], [], []
+psis, psi_num, psi_den = [], [], []
 for i in range(NWEEK - 5, NWEEK):
     den = PSI_LAG_W * W_C[i] + (1 - PSI_LAG_W) * W_C[i - 1]
-    psis.append(W_D[i] / den); nums.append(W_D[i]); dens.append(den)
+    psis.append(W_D[i] / den); psi_num.append(W_D[i]); psi_den.append(den)
     say(f"  {wk_end[i]}        {W_D[i]/W_C[i]:.4f}            {W_D[i]/den:.4f}")
-pool = lambda n: sum(nums[-n:]) / sum(dens[-n:])
+pool = lambda n: sum(psi_num[-n:]) / sum(psi_den[-n:])
 say("\npooled psi' over the last 1/2/3/4/5 weeks: "
     + " / ".join(f"{pool(n):.4f}" for n in (1, 2, 3, 4, 5)))
 PSI0 = 0.5 * (pool(2) + pool(5))
 say(f"\nADOPTED PSI0 = midpoint of the 2-week and 5-week pools = {PSI0:.4f}  (rule)")
 assert min(pool(2), pool(5)) <= PSI0 <= max(pool(2), pool(5))
-chk = PSI0 * dens[-1]
-say(f"  anchor-week check: {PSI0:.4f} * {dens[-1]:.1f} = {chk:.1f} deaths vs "
+chk = PSI0 * psi_den[-1]
+say(f"  anchor-week check: {PSI0:.4f} * {psi_den[-1]:.1f} = {chk:.1f} deaths vs "
     f"{W_D[-1]} realised  ({100*(chk/W_D[-1]-1):+.1f}%)")
 say("  The anchor week realised psi' = %.4f, above every pool: shrinking a high"
     % psis[-1])
@@ -559,9 +562,13 @@ def mixcfr(step):
     return sum(w[k] * PCFR[k] for k in w) / tot
 c0, c4 = mixcfr(0.0), mixcfr(D[3])
 drift_derived = (c4 - c0) / 4.0
+PSI_DRIFT = PSI_DRIFT_DAMP * drift_derived
 say(f"  composition-weighted CFR now {c0:.4f}; after {D[3]:.3f} damped steps {c4:.4f}")
-say(f"  -> implied drift {drift_derived:+.5f}/step; PSI_DRIFT set to {PSI_DRIFT:+.5f}")
-assert 0.0 <= PSI_DRIFT <= max(drift_derived, 0.0) * 1.6 + 1e-9
+say(f"  -> implied drift {drift_derived:+.5f}/step; x PSI_DRIFT_DAMP "
+    f"{PSI_DRIFT_DAMP} -> PSI_DRIFT = {PSI_DRIFT:+.5f}/step")
+say(f"  over four steps that lifts psi by {4*PSI_DRIFT:+.4f}, i.e. ~{400*PSI_DRIFT/PSI0:.1f}%"
+    " of its level -- small, and it is the only non-zero drift in the deaths model.")
+assert 0.0 <= PSI_DRIFT <= abs(drift_derived) + 1e-9
 
 # ==============================================================================
 # 7. INTERVENTION EFFECTS INSIDE THE WINDOW -- assessed, not assumed
@@ -837,6 +844,22 @@ for m in ("cases", "deaths"):
         w90 = [q[18] - q[0] for mm, tt, k, q in ROWS if mm == m and tt == t]
         say(f"  {m:<6} {t:<10} 50%: " + ", ".join(f"{x:5d}" for x in w50)
             + "   90%: " + ", ".join(f"{x:5d}" for x in w90))
+
+# scenario probabilities -- what the joint distribution actually says
+say("\nwhat the joint distribution says about named scenarios:")
+w4 = new_c[:, 3]
+say(f"  P(+4 weekly new cases < 300, i.e. the pre-anchor decline resumes and holds) "
+    f"= {float((w4 < 300).mean()):.3f}")
+say(f"  P(+4 weekly new cases > 550, i.e. a clear resurgence)                       "
+    f"= {float((w4 > 550).mean()):.3f}")
+say(f"  P(cumulative cases at +4 above 11,000)                                      "
+    f"= {float((cum_c[:, 3] > 11000).mean()):.3f}")
+say(f"  P(cumulative cases at +4 below 9,500, i.e. a sharp sustained turn)          "
+    f"= {float((cum_c[:, 3] < 9500).mean()):.3f}")
+say(f"  P(cumulative deaths at +4 above 5,000)                                      "
+    f"= {float((cum_d[:, 3] > 5000).mean()):.3f}")
+say(f"  P(at least one backlog-style retrospective dump in the 30 days)             "
+    f"= {1 - (1 - P_BACKLOG) ** (30/7):.3f}")
 
 say("\nwhy anchor + sum(new medians) != cumulative medians at +2..+4 "
     "(quantiles do not add):")

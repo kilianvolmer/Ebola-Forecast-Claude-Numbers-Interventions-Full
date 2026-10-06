@@ -450,7 +450,16 @@ LAMBDA_MEAN, LAMBDA_SD, LAMBDA_LO, LAMBDA_HI = 1.10, 0.12, 0.85, 1.60
 # The week's daily values ranged 57.9% - 78.3%, so the flow is noisy on six days and
 # is deliberately NOT taken at face value.
 W_RHO_FLOW = 0.35
-RHO_CUM_CONSISTENT = (0.554 * 1707 + (1431 / 2211) * (D_REP - 1707)) / D_REP
+# pooled community / total over every day INSP itemised between 3 Aug and 2 Oct:
+# the 2026-09-29 run's 1 305/2 032 (3 Aug - 26 Sep) plus this week's 126/179
+POOL_COMM_PREV, POOL_TOT_PREV = 1305, 2032
+POOL_COMM = POOL_COMM_PREV + sum(COMM_DEATHS)              # 1431
+POOL_TOT = POOL_TOT_PREV + WK_DEATHS                       # 2211
+assert (POOL_COMM, POOL_TOT) == (1431, 2211)
+RHO_POOLED = POOL_COMM / POOL_TOT                          # 0.6473
+WHO_CUM_SHARE_2AUG, WHO_DEATHS_2AUG = 0.554, 1707          # WHO ext. sitrep 12
+RHO_CUM_CONSISTENT = (WHO_CUM_SHARE_2AUG * WHO_DEATHS_2AUG +
+                      RHO_POOLED * (D_REP - WHO_DEATHS_2AUG)) / D_REP      # 0.608
 RHO_MEAN = W_RHO_FLOW * RHO_FLOW + (1 - W_RHO_FLOW) * RHO_CUM_CONSISTENT   # 0.642
 RHO_SD, RHO_LO, RHO_HI = 0.05, 0.48, 0.82
 

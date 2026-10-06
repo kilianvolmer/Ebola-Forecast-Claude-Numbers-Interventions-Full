@@ -20,7 +20,7 @@ horizons + 8 `ANY_NEIGHBOUR` rows.
 
 **Model script:** `reasoning/code/2026-10-06_spillover_model.py`.
 
-**Headline:** `ANY_NEIGHBOUR` `imported_case` = **0.142 / 0.231 / 0.306 / 0.370** across +1…+4,
+**Headline:** `ANY_NEIGHBOUR` `imported_case` = **0.142 / 0.232 / 0.307 / 0.370** across +1…+4,
 the second consecutive fall (0.17 / 0.28 / 0.38 / 0.47 on 2026-09-22). The three highest-risk
 neighbours at +4 are **Uganda 0.222**, **South Sudan 0.072** and **Rwanda 0.061**. Three things
 moved. The epidemic kept falling in aggregate but **turned back up in the last five days** — the
@@ -52,13 +52,22 @@ zone on WHO's two-week invasion-risk list to become affected after Dungu.
 > python3 reasoning/code/2026-10-06_spillover_model.py
 > ```
 >
-> **Please run it before relying on the file.** §6 records the structural self-checks I *was* able
-> to perform on the written CSV, and §6.1 lists the three cells that sit closest to a 3-decimal
-> rounding boundary and would be the first to move by 0.001 if my arithmetic differs from the
-> machine's. To reduce hand-arithmetic risk the model was deliberately simplified in one place
-> relative to the 2026-09-22 prior: province shares are held **constant across horizons** instead of
-> drifting (§3b). That simplification is independently justified by the data — the composition has
-> been stable for two weeks — but it was also chosen so that every number here is auditable by hand.
+> **This has already caught one real defect.** The first run of the script by the coordinator
+> **aborted on the share-sum assertion**: the forward province shares used a hand-tuned constant to
+> absorb a rounding residual and it under-absorbed by 2 × 10⁻⁴. The share block has been repaired to
+> normalise explicitly (Ituri = 1 − the other five, with a guarded tolerance), which also exposed a
+> second hand-arithmetic slip — Bas-Uélé's share is 0.0031, not the 0.0030 I used. **Five of the 80
+> values moved by one unit in the last place as a result.** §6.1 documents the repair, the five
+> cells and the before/after; §6.2 lists the eight cells now closest to a rounding boundary.
+>
+> **The CSV on disk has been hand-patched with those five cells, but it is still hand arithmetic
+> and still needs the machine run.** Where the regenerated file differs, the script's output wins.
+>
+> §6 records the structural self-checks I *was* able to perform on the written file. To reduce
+> hand-arithmetic risk the model was deliberately simplified in one place relative to the 2026-09-22
+> prior: province shares are held **constant across horizons** instead of drifting (§3b). That
+> simplification is independently justified by the data — the composition has been stable for two
+> weeks — but it was also chosen so that every number here is auditable by hand.
 
 ---
 
@@ -278,7 +287,13 @@ Realised shares from the verbatim INSP splits in §2:
 |---|---|---|---|---|---|---|
 | last 7 days (09-26 → 10-02; n = 453) | 0.6004 | 0.3333 | 0.0530 | 0.0110 | 0.0022 | 0.0000 |
 | last 13 days (09-20 → 10-02; n = 770) | 0.5935 | 0.3312 | 0.0584 | 0.0117 | 0.0039 | 0.0013 |
-| **forward (all four horizons)** | **0.5814** | **0.3473** | **0.0557** | **0.0114** | **0.0030** | **0.0012** |
+| **forward (all four horizons)** | **0.5813** | **0.3473** | **0.0557** | **0.0114** | **0.0031** | **0.0012** |
+
+The five non-Ituri entries are the realised means rounded to 4 dp (North Kivu with `NK_SHIFT`
+added, Sud Ubangi replaced by `SU_FLOOR`); **Ituri carries the rounding residual** so the vector
+sums to exactly 1 by construction — 1 − 0.4187 = **0.5813**, which is 7×10⁻⁴ below its own rounded
+mean of 0.5820 because the other five round up in aggregate and `SU_FLOOR` adds a further 5.5×10⁻⁴.
+See §6.1: an earlier draft used a hand-tuned constant here and got Ituri 0.5815 / Bas-Uélé 0.0030.
 
 **Why one constant vector.** In mid-September the composition swung ±15 points week to week, which
 is why the 2026-09-22 run used a drifting share path. It no longer does: the 7-day and 13-day
@@ -346,8 +361,8 @@ demonstrably thinner. All are *structural priors*; each rests on in-repo facts.
 | Bas-Uélé | 2.5 | 2.5 | no treatment centre; the Buta transit centre still under construction on every day 09-22 → 10-02; **ERVEBO stock zero**, 1000 vaccinated against a 13202 target (7.6%); its point-of-entry alerts recorded *"outside the indicator table"* on 10-02; the Ganga assessment found **no functional triage zone anywhere in the zone** |
 | **Sud Ubangi** | **2.6** | 2.3 | **raised.** A *second* confirmed case (Bulu, 09-22) that INSP reads as continued transmission, combined with **10 days of silence since**, no presence in any point-of-entry section, and two Gwaka health facilities under infection-prevention surveillance for high exposure risk. A second case plus silence is a worse combination than one imported case plus intermittent reporting |
 
-Effective province weights `w_p = m_p · s_p`: Ituri **0.58140**, North Kivu **0.34730**,
-Haut-Uélé **0.07241**, Tshopo **0.01368**, Bas-Uélé **0.00750**, Sud Ubangi **0.00312**.
+Effective province weights `w_p = m_p · s_p`: Ituri **0.58130**, North Kivu **0.34730**,
+Haut-Uélé **0.07241**, Tshopo **0.01368**, Bas-Uélé **0.00775**, Sud Ubangi **0.00312**.
 
 **South Kivu — closed, tapered again.** No confirmed case since 2026-05-29 (**126 days** at the
 anchor); province and Miti-Murhesa both `ended`. It carries no share but is kept as a separate
@@ -436,19 +451,19 @@ applied.** This is the single number that drives each neighbour's probabilities.
 
 | neighbour | `kappa_i` (×10⁻³) | 2026-09-22 effective | change |
 |---|---|---|---|
-| Uganda | **0.141738** | 0.1502 | −5.6% |
+| Uganda | **0.141726** | 0.1502 | −5.6% |
 | South Sudan | **0.042083** | 0.0454 | −7.3% |
-| Rwanda | **0.035196** | 0.0304 | **+15.8%** |
-| Central African Republic | **0.024224** | 0.0259 | −6.5% |
-| Republic of the Congo | **0.014182** | 0.0169 | −16.1% |
+| Rwanda | **0.035195** | 0.0304 | **+15.8%** |
+| Central African Republic | **0.024473** | 0.0259 | −5.5% |
+| Republic of the Congo | **0.014229** | 0.0169 | −15.8% |
 | Burundi | **0.009627** | 0.0085 | +13.3% |
-| Tanzania | **0.005914** | 0.0054 | +9.5% |
-| Zambia | **0.004914** | 0.0046 | +6.8% |
+| Tanzania | **0.005913** | 0.0054 | +9.5% |
+| Zambia | **0.004913** | 0.0046 | +6.8% |
 | Angola | **0.003959** | 0.0040 | −1.0% |
 
-*(Worked example, Uganda: 0.1250×0.58140 + 0.1950×0.34730 + 0.0170×0.07241 + 0.0064×0.01368 +
-0.0020×0.00750 + 0.0020×0.00312 = 0.072675 + 0.067724 + 0.001231 + 0.000088 + 0.000015 + 0.000006 =
-**0.141738** ×10⁻³.)*
+*(Worked example, Uganda: 0.1250×0.58130 + 0.1950×0.34730 + 0.0170×0.07241 + 0.0064×0.01368 +
+0.0020×0.00775 + 0.0020×0.00312 = 0.072663 + 0.067724 + 0.001231 + 0.000088 + 0.000016 + 0.000006 =
+**0.141726** ×10⁻³.)*
 
 **Calibration — Uganda's row remains the only empirical anchor.**
 
@@ -480,7 +495,7 @@ produced **zero** detected importations. My coefficients imply a total historica
 last run (0.338). *This diagnostic applies current shares to the whole cumulative case count and
 therefore materially overstates CAR, RoC and Rwanda, whose Sud Ubangi, Tshopo and North Kivu
 channels only became large in the last few weeks.* Per-neighbour historical expectations:
-South Sudan 0.355, Rwanda 0.297, CAR 0.205, RoC 0.120, Burundi 0.081, Tanzania 0.050, Zambia 0.041,
+South Sudan 0.355, Rwanda 0.297, CAR 0.207, RoC 0.120, Burundi 0.081, Tanzania 0.050, Zambia 0.041,
 Angola 0.033.
 
 **Historical cross-check (web).** The 2018–2020 Kivu outbreak (3470 cases) produced **4 imported
@@ -761,39 +776,41 @@ than tied on a floor, which they were in every prior run.
 `cumE` = [557.01, 976.57, 1382.15, 1774.20] and `cumC` = [0.40, 0.54, 0.59, 0.61].
 
 *Worked example — Uganda +4:*
-`Lambda` = 1.417383×10⁻⁴ × 1774.20 + 1.50×10⁻⁵ × 0.61 = 0.251473 + 0.000009 = **0.251482**;
-`p` = 1 − e^(−0.251482) = **0.222352** → reported **0.222**;
-`local` = 0.222352 × 0.14 × 0.85 = **0.026460** → reported **0.026**.
+`Lambda` = 1.417263×10⁻⁴ × 1774.20 + 1.50×10⁻⁵ × 0.61 = 0.251451 + 0.000009 = **0.251460**;
+`p` = 1 − e^(−0.251460) = **0.222336** → reported **0.222**;
+`local` = 0.222336 × 0.14 × 0.85 = **0.026458** → reported **0.026**.
+
+All values below are **post-normalisation-repair** (§6.1).
 
 ### `imported_case` (unrounded → reported)
 
 | neighbour | +1 | +2 | +3 | +4 |
 |---|---|---|---|---|
-| Uganda | 0.075920 → **0.076** | 0.129272 → **0.129** | 0.177916 → **0.178** | 0.222352 → **0.222** |
-| South Sudan | 0.023168 → **0.023** | 0.040264 → **0.040** | 0.056506 → **0.057** | 0.071944 → **0.072** |
-| Rwanda | 0.019450 → **0.019** | 0.033835 → **0.034** | 0.047533 → **0.048** | 0.060588 → **0.061** |
-| Central African Republic | 0.013403 → **0.013** | 0.023379 → **0.023** | 0.032927 → **0.033** | 0.042068 → **0.042** |
-| Republic of the Congo | 0.007871 → **0.008** | 0.013758 → **0.014** | 0.019415 → **0.019** | 0.024853 → **0.025** |
-| Burundi | 0.005402 → **0.005** | 0.009430 → **0.009** | 0.013297 → **0.013** | 0.017016 → **0.017** |
-| Tanzania | 0.003309 → **0.003** | 0.005786 → **0.006** | 0.008170 → **0.008** | 0.010468 → **0.010** |
-| Zambia | 0.002738 → **0.003** | 0.004793 → **0.005** | 0.006775 → **0.007** | 0.008687 → **0.009** |
-| Angola | 0.002204 → **0.002** | 0.003861 → **0.004** | 0.005459 → **0.005** | 0.007002 → **0.007** |
-| **ANY_NEIGHBOUR** | 0.141868 → **0.142** | 0.231382 → **0.231** | 0.306454 → **0.306** | 0.370058 → **0.370** |
+| Uganda | 0.075913 → **0.076** | 0.129262 → **0.129** | 0.177902 → **0.178** | 0.222336 → **0.222** |
+| South Sudan | 0.023168 → **0.023** | 0.040264 → **0.040** | 0.056506 → **0.057** | 0.071945 → **0.072** |
+| Rwanda | 0.019449 → **0.019** | 0.033835 → **0.034** | 0.047532 → **0.048** | 0.060586 → **0.061** |
+| Central African Republic | 0.013540 → **0.014** | 0.023617 → **0.024** | 0.033260 → **0.033** | 0.042492 → **0.042** |
+| Republic of the Congo | 0.007897 → **0.008** | 0.013803 → **0.014** | 0.019479 → **0.019** | 0.024934 → **0.025** |
+| Burundi | 0.005402 → **0.005** | 0.009429 → **0.009** | 0.013296 → **0.013** | 0.017016 → **0.017** |
+| Tanzania | 0.003309 → **0.003** | 0.005785 → **0.006** | 0.008169 → **0.008** | 0.010467 → **0.010** |
+| Zambia | 0.002738 → **0.003** | 0.004793 → **0.005** | 0.006775 → **0.007** | 0.008686 → **0.009** |
+| Angola | 0.002204 → **0.002** | 0.003861 → **0.004** | 0.005460 → **0.005** | 0.007002 → **0.007** |
+| **ANY_NEIGHBOUR** | 0.141994 → **0.142** | 0.231569 → **0.232** | 0.306682 → **0.307** | 0.370312 → **0.370** |
 
 ### `local_transmission` (unrounded → reported; `q_i · g_k` applied to the row above)
 
 | neighbour | +1 | +2 | +3 | +4 |
 |---|---|---|---|---|
-| Uganda | 0.001594 → **0.002** | 0.007239 → **0.007** | 0.016190 → **0.016** | 0.026460 → **0.026** |
+| Uganda | 0.001594 → **0.002** | 0.007239 → **0.007** | 0.016189 → **0.016** | 0.026458 → **0.026** |
 | South Sudan | 0.001077 → **0.001** | 0.004993 → **0.005** | 0.011386 → **0.011** | 0.018957 → **0.019** |
-| Central African Republic | 0.000684 → **0.001** ᶠ | 0.003180 → **0.003** | 0.007277 → **0.007** | 0.012158 → **0.012** |
+| Central African Republic | 0.000691 → **0.001** ᶠ | 0.003212 → **0.003** | 0.007350 → **0.007** | 0.012280 → **0.012** |
 | Rwanda | 0.000496 → **0.001** ᶠ | 0.002301 → **0.002** | 0.005252 → **0.005** | 0.008755 → **0.009** |
-| Republic of the Congo | 0.000331 → **0.001** ᶠ | 0.001541 → **0.002** | 0.003534 → **0.004** | 0.005915 → **0.006** |
+| Republic of the Congo | 0.000332 → **0.001** ᶠ | 0.001546 → **0.002** | 0.003545 → **0.004** | 0.005934 → **0.006** |
 | Burundi | 0.000194 → **0.001** ᶠ | 0.000905 → **0.001** ᶠ | 0.002074 → **0.002** | 0.003471 → **0.003** |
 | Tanzania | 0.000124 → **0.001** ᶠ | 0.000579 → **0.001** ᶠ | 0.001328 → **0.001** | 0.002224 → **0.002** |
 | Zambia | 0.000099 → **0.001** ᶠ | 0.000460 → **0.001** ᶠ | 0.001057 → **0.001** | 0.001772 → **0.002** |
 | Angola | 0.000083 → **0.001** ᶠ | 0.000386 → **0.001** ᶠ | 0.000887 → **0.001** ᶠ | 0.001488 → **0.001** |
-| **ANY_NEIGHBOUR** | 0.004668 → **0.005** | 0.021309 → **0.021** | 0.047586 → **0.048** | 0.077406 → **0.077** |
+| **ANY_NEIGHBOUR** | 0.004676 → **0.005** | 0.021345 → **0.021** | 0.047665 → **0.048** | 0.077531 → **0.078** |
 
 ᶠ = on the 0.001 reporting floor (§3g). Nine of the 36 `local_transmission` cells and none of the
 36 `imported_case` cells are floored.
@@ -819,14 +836,14 @@ the numeric ones automatically):
 
 | event | horizon | max_i | ANY | Σ_i | ok |
 |---|---|---|---|---|---|
-| imported_case | +1 | 0.076 | **0.142** | 0.152 | ✔ |
-| imported_case | +2 | 0.129 | **0.231** | 0.264 | ✔ |
-| imported_case | +3 | 0.178 | **0.306** | 0.368 | ✔ |
+| imported_case | +1 | 0.076 | **0.142** | 0.153 | ✔ |
+| imported_case | +2 | 0.129 | **0.232** | 0.265 | ✔ |
+| imported_case | +3 | 0.178 | **0.307** | 0.368 | ✔ |
 | imported_case | +4 | 0.222 | **0.370** | 0.465 | ✔ |
 | local_transmission | +1 | 0.002 | **0.005** | 0.010 | ✔ |
 | local_transmission | +2 | 0.007 | **0.021** | 0.023 | ✔ |
 | local_transmission | +3 | 0.016 | **0.048** | 0.048 | ✔ (equality at the upper bound) |
-| local_transmission | +4 | 0.026 | **0.077** | 0.080 | ✔ |
+| local_transmission | +4 | 0.026 | **0.078** | 0.080 | ✔ |
 
 * horizon dates and `days_from_anchor` consistent on every row: (+1, 2026-10-11, 9),
   (+2, 2026-10-18, 16), (+3, 2026-10-25, 23), (+4, 2026-11-01, 30); `anchor_date` 2026-10-02 and
@@ -834,24 +851,82 @@ the numeric ones automatically):
 * the realised province split (770 over 13 days) reconciles **exactly** with the cumulative
   increment 8442 − 7672 (the script asserts this day by day for all thirteen days).
 
-### 6.1 Cells closest to a rounding boundary
+### 6.1 Normalisation repair, and what it changed
 
-Because the values were hand-evaluated rather than machine-computed (see the caveat at the top),
-these are the cells that would move by 0.001 first if a re-run disagrees with my arithmetic. Each
-is given with its distance from the nearest 3-decimal boundary.
+**The first version of this forecast was not machine-verified.** The model script could not be
+executed in the authoring session (see the caveat at the top), so the CSV was hand-evaluated. When
+the coordinator ran the script outside that environment it **aborted on the share-sum assertion**
+before reaching the write step, so nothing had been regenerated or checked.
+
+**The bug.** The forward province shares were built by rounding each realised mean to 4 dp and then
+subtracting a hand-tuned constant from Ituri to make the six sum to 1:
+
+```python
+"Ituri": round(_base["Ituri"] - NK_SHIFT, 4) - 0.0005,     # magic constant
+```
+
+That constant under-absorbed the rounding residual by 2 × 10⁻⁴, giving a vector summing to 1.0002.
+It is now replaced by an explicit normalisation: the five non-Ituri entries are rounded as before,
+**Ituri is set to `1 − sum(the other five)`**, and two assertions guard it — the sum identity, and a
+check that the residual Ituri absorbs stays within `SHARE_RESIDUAL_TOL = 2 × 10⁻³` of its intended
+rounded mean, so a genuine re-specification cannot be silently swallowed. The script now prints the
+residual.
+
+**What the repair implies, against what the hand arithmetic assumed.**
+
+| | hand-computed | buggy script | **repaired** |
+|---|---|---|---|
+| Ituri share | 0.5814 | 0.5815 | **0.5813** |
+| Bas-Uélé share | 0.0030 | 0.0031 | **0.0031** |
+| sum | 1.0000 | 1.0002 ✗ | **1.0000 by construction** |
+
+So the hand arithmetic was wrong in **two** places, not one: it used Ituri 0.5814 (the repair gives
+0.5813, −1 × 10⁻⁴) and, more consequentially, **Bas-Uélé 0.0030 where `round(0.0030518, 4)` is
+0.0031** (+1 × 10⁻⁴). The Bas-Uélé slip matters out of proportion to its size because Bas-Uélé
+carries a 2.5 detection multiplier and the largest corridor coefficients in the table (CAR 1.0000,
+RoC 0.1900), so its effective weight rises 0.00750 → 0.00775 and CAR's `kappa` rises 1.03%.
+
+**Five of the 80 published values moved at 3 dp**, all upward, none by more than one unit in the
+last place:
+
+| cell | before | after | unrounded after |
+|---|---|---|---|
+| Central African Republic, `imported_case`, +1 | 0.013 | **0.014** | 0.013540 |
+| Central African Republic, `imported_case`, +2 | 0.023 | **0.024** | 0.023617 |
+| `ANY_NEIGHBOUR`, `imported_case`, +2 | 0.231 | **0.232** | 0.231569 |
+| `ANY_NEIGHBOUR`, `imported_case`, +3 | 0.306 | **0.307** | 0.306682 |
+| `ANY_NEIGHBOUR`, `local_transmission`, +4 | 0.077 | **0.078** | 0.077531 |
+
+The other 75 values are unchanged at 3 dp. Nothing about the substantive forecast moves: CAR stays
+fourth, the `ANY_NEIGHBOUR` `imported_case` headline reads **0.142 / 0.232 / 0.307 / 0.370** instead
+of 0.142 / 0.231 / 0.306 / 0.370, and every coherence property still holds (§6). §3(b), §3(d),
+§3(e) and §5 have been updated to the repaired values.
+
+**Status of the CSV.** `forecasts/spread/2026-10-06_full.csv` has been hand-patched with those five
+cells so the file on disk is the best current estimate, but it is **still hand arithmetic**. The
+script's regenerated output supersedes it wherever the two differ.
+
+### 6.2 Cells closest to a rounding boundary
+
+These are the cells that would move by 0.001 first if the machine run disagrees with my arithmetic,
+each with its distance from the nearest 3-decimal boundary (post-repair values).
 
 | cell | unrounded | boundary | margin | would become |
 |---|---|---|---|---|
 | South Sudan, `imported_case`, +3 | 0.056506 | 0.0565 | **5.6 × 10⁻⁶** | 0.056 |
+| Central African Republic, `imported_case`, +4 | 0.042492 | 0.0425 | **8.4 × 10⁻⁶** | 0.043 |
 | Angola, `local_transmission`, +4 | 0.001488 | 0.0015 | **1.2 × 10⁻⁵** | 0.002 |
-| Tanzania, `imported_case`, +4 | 0.010468 | 0.0105 | **3.2 × 10⁻⁵** | 0.011 |
-| Rwanda, `imported_case`, +3 | 0.047533 | 0.0475 | **3.3 × 10⁻⁵** | 0.047 |
-| Angola, `imported_case`, +3 | 0.005459 | 0.0055 | **4.1 × 10⁻⁵** | 0.006 |
+| `ANY_NEIGHBOUR`, `local_transmission`, +4 | 0.077531 | 0.0775 | **3.1 × 10⁻⁵** | 0.077 |
+| Rwanda, `imported_case`, +3 | 0.047532 | 0.0475 | **3.2 × 10⁻⁵** | 0.047 |
+| Tanzania, `imported_case`, +4 | 0.010467 | 0.0105 | **3.3 × 10⁻⁵** | 0.011 |
+| Angola, `imported_case`, +3 | 0.005460 | 0.0055 | **4.0 × 10⁻⁵** | 0.006 |
+| `ANY_NEIGHBOUR`, `imported_case`, +2 | 0.231569 | 0.2315 | **6.9 × 10⁻⁵** | 0.231 |
 
-My working precision on these quantities is ~10⁻⁸ (the multiplications are short exact decimals and
-the exponentials were evaluated by series to five terms), so each should be stable — but the first
-two are within a part in 10⁵ of flipping, and none of them changes any ordering, any coherence
-property or any conclusion.
+CAR +4 is new to this list: the repair pushed it from 0.042068 to 0.042492, i.e. from comfortably
+inside 0.042 to 8 × 10⁻⁶ below the 0.043 boundary. My working precision on these quantities is
+~10⁻⁸ (the multiplications are short exact decimals and the exponentials were evaluated by series to
+five or six terms), so each should be stable — but the first three are within a part in 10⁵ of
+flipping, and none of them changes any ordering, any coherence property or any conclusion.
 
 ---
 
@@ -882,7 +957,7 @@ property or any conclusion.
 | **RoC imported +4** | 0.04 | **0.025** | **"a lull in Tshopo"** (coefficient −10%), Tshopo's share halved |
 | Burundi / Tanzania / Zambia / Angola +4 | 0.02 / 0.01 / 0.01 / 0.01 | **0.017 / 0.010 / 0.009 / 0.007** | now differentiated rather than floored |
 | Kenya imported +4 | 0.02 | **dropped** | not a land neighbour of DRC |
-| `ANY_NEIGHBOUR` imported | 0.17 / 0.28 / 0.38 / 0.47 | **0.142 / 0.231 / 0.306 / 0.370** | second consecutive fall; ≈0.02 of the +4 fall is dropping Kenya and ≈0.02 is the dependence assumption, the rest is exposure |
+| `ANY_NEIGHBOUR` imported | 0.17 / 0.28 / 0.38 / 0.47 | **0.142 / 0.232 / 0.307 / 0.370** | second consecutive fall; ≈0.02 of the +4 fall is dropping Kenya and ≈0.02 is the dependence assumption, the rest is exposure |
 
 **Decomposition of the `ANY_NEIGHBOUR` +4 fall, 0.47 → 0.370.** Roughly: −0.02 from removing Kenya
 from the set, −0.02 from replacing independence with the Clayton aggregate, and −0.06 from the
@@ -938,10 +1013,14 @@ Ordered by how much a single observation would move this forecast.
 
 ## 9. Key uncertainties
 
-1. **The model script was not executed** (see the caveat at the top). The CSV was hand-evaluated
-   from the identical closed form. §6.1 names the five cells nearest a rounding boundary. This is
-   the single largest *process* risk in this run, and it is why the method was simplified to
-   constant province shares.
+1. **The model script was not executed by me** (see the caveat at the top), so the CSV is
+   hand-evaluated from the identical closed form. **This has already produced one defect and two
+   arithmetic slips**: the share block failed to normalise (fixed, §6.1), and I used Ituri 0.5814 /
+   Bas-Uélé 0.0030 where the stated construction gives 0.5813 / 0.0031 — which moved five of the 80
+   published values by one unit in the last place. §6.2 names the eight cells nearest a rounding
+   boundary, three of them within a part in 10⁵. This is the single largest *process* risk in the
+   run, it is why the method was simplified to constant province shares, and it is only fully
+   retired once the regenerated CSV and its self-check output are in hand.
 2. **Uganda's +4 still sits above the purely empirical ceiling** — 0.222 against a flat-prior
    predictive of 0.194, a gap of +0.029 that *widened* from +0.024 despite the fall, because the
    zero-history denominator grew faster than my rate fell. I justify the excess by information a

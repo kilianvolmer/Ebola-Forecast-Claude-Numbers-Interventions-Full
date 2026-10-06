@@ -220,14 +220,31 @@ NK_SHIFT = 0.0150
 SU_FLOOR = 0.0012
 
 _base = {p: 0.5 * (SHARE_7D[p] + SHARE_13D[p]) for p in PROVINCES}
-SHARE = {
-    "Ituri":      round(_base["Ituri"] - NK_SHIFT, 4) - 0.0005,
+
+# The five non-Ituri shares are the realised means rounded to 4 dp, with
+# NK_SHIFT added to North Kivu and Sud Ubangi replaced by SU_FLOOR.  Ituri then
+# takes whatever is left, so the vector sums to exactly 1 BY CONSTRUCTION.
+# (An earlier version subtracted a hand-tuned 0.0005 from Ituri to absorb the
+# residual; it under-absorbed by 2e-4 and the sum assertion failed.)
+_others = {
     "North Kivu": round(_base["North Kivu"] + NK_SHIFT, 4),
     "Haut-Uele":  round(_base["Haut-Uele"], 4),
     "Tshopo":     round(_base["Tshopo"], 4),
     "Bas-Uele":   round(_base["Bas-Uele"], 4),
     "Sud Ubangi": SU_FLOOR,
 }
+ITURI_INTENDED = round(_base["Ituri"] - NK_SHIFT, 4)
+SHARE = dict(_others)
+SHARE["Ituri"] = round(1.0 - sum(_others.values()), 10)
+
+# Ituri carries the rounding residual: the 4-dp rounding of the five others
+# plus the Sud Ubangi floor uplift (SU_FLOOR - _base["Sud Ubangi"]).  On this
+# data that residual is about -7e-4.  Anything materially larger would mean the
+# share block had been re-specified rather than merely renormalised, so the gap
+# against the intended Ituri share is asserted instead of silently absorbed.
+SHARE_RESIDUAL_TOL = 2e-3
+assert abs(SHARE["Ituri"] - ITURI_INTENDED) < SHARE_RESIDUAL_TOL, \
+    ("Ituri residual too large", SHARE["Ituri"], ITURI_INTENDED)
 assert abs(sum(SHARE.values()) - 1.0) < 1e-9, SHARE
 
 # Differential-detection multipliers.  >1 where a reported case stands for more
@@ -410,6 +427,10 @@ def diagnostics() -> None:
     for p in PROVINCES:
         print("   %-11s %.4f  %.4f  %.4f   (x multiplier %.1f -> weight %.5f)"
               % (p, SHARE_7D[p], SHARE_13D[p], SHARE[p], MULTIPLIER[p], WEIGHT[p]))
+    print("   shares sum to %.12f; Ituri carries the rounding residual "
+          "%+.6f against its intended %.4f (tolerance %.0e)"
+          % (sum(SHARE.values()), SHARE["Ituri"] - ITURI_INTENDED,
+             ITURI_INTENDED, SHARE_RESIDUAL_TOL))
     print("-" * 74)
     print("per-case corridor intensity kappa_i (x1e-3) and historical expectation")
     for n in NEIGHBOURS:

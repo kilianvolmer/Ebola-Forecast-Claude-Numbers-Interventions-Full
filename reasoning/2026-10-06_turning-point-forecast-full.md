@@ -130,7 +130,7 @@ Saturday–Friday weeks ending on the anchor-date grid (all nine are free of the
 | 2026-09-25 | 7 989 | 375 | 0.749 | −0.2897 | 3 852 | 176 | 0.736 | −0.3060 |
 | **2026-10-02 (anchor)** | **8 442** | **453** | **1.208** | **+0.1890** | **4 080** | **228** | **1.296** | **+0.2589** |
 
-*Sunday–Saturday cross-check.* On the previous rounds' grid the case weeks were 563, 596, 472, 395, and the six complete days 27 Sep – 2 Oct give 375 cases at **62.5/day** against the 09-20…26 week's **56.4/day**, i.e. **+10.8 %** in daily terms. The direction is identical on both grids; the Saturday–Friday grid shows a larger rise because the 26 September spike (78 cases, 49 deaths) falls inside the anchor week on that grid and inside the previous week on the Sunday grid. **The reversal is not a grid artifact** — the trailing 7-day mean rose monotonically every single day from 53.6/day on 25 September to 56.9, 57.7, 58.6, 61.4 and 64.7/day on 2 October.
+*Sunday–Saturday cross-check.* On the previous rounds' grid the case weeks were 563, 596, 472, 395, and the six complete days 27 Sep – 2 Oct give 375 cases at **62.5/day** against the 09-20…26 week's **56.4/day**, i.e. **+10.8 %** in daily terms. The direction is identical on both grids; the Saturday–Friday grid shows a larger rise because the 26 September spike (78 cases, 49 deaths) falls inside the anchor week on that grid and inside the previous week on the Sunday grid. **The reversal is not a grid artifact** — the trailing 7-day mean rose on six of the seven days of the anchor week, running **53.6 → 56.4 → 54.7 → 56.9 → 57.7 → 58.6 → 61.4 → 64.7 cases/day** from 25 September to 2 October, with a single dip on 27 September. Whichever day the week is cut on, the trailing week is higher at the end of the anchor week than at the start.
 
 ### 3.2 Growth-rate arithmetic (all produced by the model script)
 
@@ -218,7 +218,7 @@ The within-week detail is sharper still. On **2 October** national positivity ju
 
 ### 4.2 Mechanisms that could *manufacture* the observed up-turn (i.e. arguments against taking it at face value)
 
-* **Week-boundary placement.** The 26 September spike (78 cases, 49 deaths — Ituri +83.9 % day-on-day, driven by Mandima) sits inside the anchor week on this grid. Without it the anchor week is 375 cases over six days (62.5/day) against 56.4/day — still up, but 11 % rather than 21 %. §3.1 shows the trailing-7 mean rose on **every** day of the week, so the rise does not depend on that one day, but its magnitude does.
+* **Week-boundary placement.** The 26 September spike (78 cases, 49 deaths — Ituri +83.9 % day-on-day, driven by Mandima) sits inside the anchor week on this grid. Dropping it, the six remaining days average **62.5/day** against **53.6/day** for 19–25 September (**+16.7 %**) and **56.4/day** for the Sunday-grid week to 26 September (**+10.8 %**) — still up either way, but by 11–17 % rather than 21 %. §3.1 shows the trailing-7 mean rising on six of the seven days of the week, so the *direction* does not depend on that one day; its *magnitude* does.
 * **Mean reversion.** The series' lag-1 autocorrelation is −0.217 and both previous single up-weeks (ending 14 Aug, 4 Sep) were followed by a flat-or-down week. This is S1's core and is why the mixture's implied week-1 drift is only **+0.021/wk**, far below the observed +0.189.
 * **A retrospective harmonisation dump would look exactly like this.** None is recorded inside the window, but the mechanism is live and priced (§5.6).
 
@@ -358,18 +358,18 @@ h_eff = 1.285714, band = 0.226779, artifact mean +0.012007, artifact variance 0.
 | S3 | 0.29 | +0.07 + 0.2857(0.08) + 0.0120 = **+0.10486** | 0.17220 |
 | S4 | 0.17 | +0.15 + 0.2857(0.18) + 0.0120 = **+0.21344** | 0.18928 |
 
-Per reference node (ref = g₀·h_eff; λ = 2Φ(−|ref|/(2·band))), the node-level results:
+Per reference node (ref = g₀·h_eff; λ = 2Φ(−|ref|/(2·band))), the node rows are the scenario-weighted sums of the per-scenario classifications the script prints:
 
-| node | ref | λ | continued | plateau | peak_decline | reacceleration |
-|---|---|---|---|---|---|---|
-| A (0.25) | −0.13982 | 0.7579 | 0.7005 | 0.1288 | 0.0166 | 0.1541 |
-| B (0.25) | −0.06474 | 0.8865 | 0.7415 | 0.0479 | 0.0564 | 0.1541 |
-| C (0.35) | 0.00000 | 1.0000 | 0.7693 | 0.0000 | 0.0766 | 0.1541 |
-| D (0.15) | +0.12148 | 0.7888 | 0.7613 | 0.1006 | 0.0766 | 0.0615 |
+| node (weight) | ref | λ | continued | plateau | peak_decline | reacceleration | `continued` region in weekly cases | `plateau` region |
+|---|---|---|---|---|---|---|---|---|
+| A (0.25) | −0.13982 | 0.7579 | 0.6800 | 0.1258 | 0.0173 | 0.1769 | 314–422 | 422–568 |
+| B (0.25) | −0.06474 | 0.8865 | 0.7269 | 0.0511 | 0.0451 | 0.1769 | 338–439 | 439–568 |
+| C (0.35) | 0.00000 | 1.0000 | 0.7330 | 0.0000 | 0.0902 | 0.1769 | 361–568 | — (empty, λ = 1) |
+| D (0.15) | +0.12148 | 0.7888 | 0.7434 | 0.0981 | 0.0902 | 0.0683 | 481–642 | 361–481 |
 
-*(node rows are the scenario-weighted sums of the per-scenario classifications printed by the script; node D's lower `reacceleration` is simply its higher threshold — 642 cases rather than 568.)*
+Worked in full for node A: continued = 0.20(0.8414) + 0.34(0.7765) + 0.29(0.6108) + 0.17(0.4154) = 0.16828 + 0.26401 + 0.17713 + 0.07062 = **0.68004**; plateau = 0.20(0.0900) + 0.34(0.1362) + 0.29(0.1466) + 0.17(0.1116) = **0.12579**; peak_decline = 0.20(0.0541) + 0.34(0.0158) + 0.29(0.0031) + 0.17(0.0011) = **0.01728**; reacceleration = 0.20(0.0145) + 0.34(0.0715) + 0.29(0.2395) + 0.17(0.4719) = **0.17689**; the four sum to 1.000000. Nodes A, B and C share the same `reacceleration` because for any ref ≤ 0 the threshold is the same +band (568 cases); node D's is lower only because its threshold is higher (642 cases). Nodes C and D share the same `peak_decline` because for any ref ≥ 0 the threshold is −band (361 cases).
 
-Node-weighted mixture: **continued 0.7198, plateau 0.0589, peak_decline 0.0607, reacceleration 0.1606** (sum 1.000000) → rounded **0.72 / 0.06 / 0.06 / 0.16**, `any_substantial_change` **0.28**.
+Node-weighted mixture: continued = 0.25(0.68004) + 0.25(0.72691) + 0.35(0.73295) + 0.15(0.74344) = **0.7198**; plateau = 0.25(0.12579) + 0.25(0.05108) + 0.35(0) + 0.15(0.09808) = **0.0589**; peak_decline = 0.25(0.01728) + 0.25(0.04513) + 0.35(0.09019) + 0.15(0.09019) = **0.0607**; reacceleration = 0.25(0.17689) + 0.25(0.17689) + 0.35(0.17689) + 0.15(0.06829) = **0.1606** (sum 1.000000) → rounded **0.72 / 0.06 / 0.06 / 0.16**, `any_substantial_change` **0.28**.
 
 **Coherence repair.** Each set is rounded to 2 dp; if the four no longer sum to 1.00, the residual is taken off the **largest** of the three change regimes, and `continued_trend` is then set to exactly `1 − (plateau + peak_decline + reacceleration)`. This guarantees both identities hold exactly at every (metric, horizon), which the script asserts before writing.
 
@@ -390,7 +390,7 @@ Node-weighted mixture: **continued 0.7198, plateau 0.0589, peak_decline 0.0607, 
 
 ### 6.1 Cases
 
-**+1 (0.72 / 0.28).** Nine days, one weekly step. `continued_trend` here means the week ending 11 October lands between roughly **315 and 570** confirmed cases — i.e. near today's 453. That is the modal outcome for two independent reasons: the mixture's implied one-week drift is only +0.021, and the band is wide (the measured week-over-week sd of this series is 0.186, and 6 of the last 8 weekly moves were inside ±0.227). `reacceleration` (0.16) requires **more than 568** cases, +25 % on top of a week that was already +21 % — reachable, but Parag & Donnelly's asymmetry is the formal reason an up-turn cannot be resolved this fast even if it has begun, so it is not priced as the modal path. `peak_decline` (0.06) requires fewer than ~315–361, which needs the mean-reversion of S1 to arrive immediately and hard.
+**+1 (0.72 / 0.28).** Nine days, one weekly step. `continued_trend` here means the week ending 11 October lands near today's 453 — **361–568** confirmed cases under the backtest-central reference node C that carries 35 % of the weight, 314–422 under node A, 481–642 under node D (§5.9). That is the modal outcome for two independent reasons: the mixture's implied one-week drift is only +0.021, and the band is wide (the measured week-over-week sd of this series is 0.186, and 6 of the last 8 weekly moves were inside ±0.227). `reacceleration` (0.16) requires **more than 568** cases, +25 % on top of a week that was already +21 % — reachable, but Parag & Donnelly's asymmetry is the formal reason an up-turn cannot be resolved this fast even if it has begun, so it is not priced as the modal path. `peak_decline` (0.06) requires fewer than ~315–361, which needs the mean-reversion of S1 to arrive immediately and hard.
 
 **+2 to +4 (change 0.28 → 0.44).** The mass leaving `continued_trend` goes predominantly to **`reacceleration` (0.16 → 0.24)**. This is the forecast's central claim and it rests on named mechanisms, not on decay: **positivity rising on falling testing in both epicentre provinces, North Kivu contact follow-up at 60.2 % and ring/decontamination coverage at 60 %/23 %, Ituri ring opening near 55 % with team shortages and a strike, detection shifting to the post-mortem channel (70.4 %), no vaccine able to close chains, and a new health zone opened on the anchor week's last day.** An aggregate of sub-epidemics whose control is uneven re-accelerates through whichever focus is least covered (Chowell 2019/2022); on this week's evidence that focus is North Kivu.
 
@@ -481,7 +481,7 @@ The 09-29 round (`forecasts/turning_points/2026-09-29_full.csv`, anchor 2026-09-
 ## 9. Key uncertainties
 
 * **One up-week is one up-week.** The regime read rests on a single Saturday–Friday observation plus the effort-against-yield test. The test is strong and independent of the count series, but Parag & Donnelly's asymmetry says resurgence takes of the order of a generation time (~15 days) to confirm, and this series' lag-1 autocorrelation of −0.217 says single-week moves revert. That tension is exactly what the 0.54/0.46 scenario split and the four-node reference encode, and it is the largest irreducible uncertainty in the round.
-* **The week-boundary is doing some of the work.** The 26 September spike (78 cases, 49 deaths) sits inside the anchor week on this grid. Excluding it, the rise is +11 % rather than +21 %. The trailing-7 mean rose on every day of the week, so the *direction* is robust; the *magnitude* is not.
+* **The week-boundary is doing some of the work.** The 26 September spike (78 cases, 49 deaths) sits inside the anchor week on this grid. Excluding it, the rise is +16.7 % against the Saturday–Friday week before and +10.8 % against the Sunday-grid week to 26 September, rather than +21 %. The trailing-7 mean rose on six of the week's seven days, so the *direction* is robust; the *magnitude* is not.
 * **The long-horizon spread is wide relative to the observed history.** §5.7: the model's +4 sd is 0.495 against an empirical 4-week RMSE of 0.186. The empirical figure comes from five overlapping windows in one regime and cannot bound four-week change in an outbreak that has reversed twice in six weeks, but a reader who disagrees should read the `k = 0.23` sensitivity row.
 * **Two labels have swapped content since last round.** `continued_trend` now means "stays near the present flat level" and `plateau` has nearly vanished as a *change* category because the curve is already flat (§5.4). Comparing the two CSVs row by row without this in mind will mislead.
 * **Contact-follow-up reporting is internally inconsistent.** INSP's key messages and surveillance sections disagreed on the rate — and on 28 and 29 September even on its *direction* — and the contact denominator moves by up to 9 % a day. The qualitative direction (far below the 95 % threshold, worst in North Kivu) is unambiguous; the exact level is not, so it informs scenario weights and is not used as a quantitative input.

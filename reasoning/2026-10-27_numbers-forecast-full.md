@@ -31,7 +31,7 @@ is the highest case week since mid-September and the highest death week since 20
 things qualify it. First, laboratory throughput rose **16 %** in the same week (3 070 → 3 563
 samples) while positivity **fell** 15.54 % → 14.29 %, so part of the case rise is a denominator
 effect. Second, the death rise is not a one-day artefact: daily confirmed deaths ran 41, 44,
-41, 41, 30, 46, 38 across the seven days — a sustained step up from the 25–32 of 15–17 October.
+41, 40, 30, 46, 38 across the seven days — a sustained step up from the 25–32 of 15–17 October.
 Against that, the response is still losing ground geographically (Nord-Ubangi became the eighth
 affected province on 16 October; Mahagi re-ignited on 21 October), the suspected-case isolation
 census rose **13.7 %** on the week (911 → 1 036), and WHO's 21-day comparison to 19 October
@@ -69,7 +69,7 @@ and is scored in §10.1.
 |---|---|---|
 | "How Predictable Was the 2026 Bundibugyo Virus Disease Outbreak? A Rolling-Origin Evaluation …", medRxiv preprint 2026.07.28.26359159 (fetched 2026-10-27) | https://www.medrxiv.org/content/10.64898/2026.07.28.26359159v1 | **forecast-method evidence specific to this outbreak**: a recent-increment **baseline** was the most accurate point forecaster for confirmed cases (optimal ensemble weight ≈ 0.8–0.9 on it at every horizon); a **baseline–Bayesian ensemble** beat both components for deaths at every horizon (7-day WIS 24.8 / 20.5 / **17.9**); empirical recalibration lifted 80 % coverage for cases 60.0 % → 80.0 % at 7 d and 41.0 % → 76.9 % at 14 d, and for deaths 33.3 % → 95.6 % at 7 d; **Gompertz had the worst coverage at every horizon and for both outcomes**; the longest horizon evaluated was 21 days and **28-day forecasts were never evaluated**. This motivates (a) a baseline-anchored central path rather than a saturating curve, (b) the separate, ensemble-style treatment of deaths in §7, (c) the empirical recalibration in §10.3, and (d) the extra width at +4 |
 | UK HSA, "Outbreaks under monitoring: week 42 (week ending 16 October 2026)", gov.uk (retrieved 2026-10-27; week 43 not published at the cutoff) | https://www.gov.uk/government/publications/outbreaks-under-monitoring-in-2026/outbreaks-under-monitoring-week-42-week-ending-16-october-2026 | **independent cross-check** of the reference series: 9 552 confirmed cases / 4 602 confirmed deaths as of 2026-10-18 — reproduces the in-repo series exactly. Week 41 (9 066 / 4 381 at 11 Oct) and week 40 (8 603 / 4 148 at 4 Oct) also reproduce it exactly |
-| ECDC communicable-disease-threats items for the DRC BDBV outbreak (retrieved 2026-10-27) | https://www.ecdc.europa.eu/en/epipulse_event/2090 , https://www.ecdc.europa.eu/en/epipulse_event/2091 | qualitative cross-check only: 9 637 cases / 4 646 deaths from data to 19 Oct, 9 704 / 4 687 to 20 Oct — both reproduce the in-repo series at those dates; characterised as steady rather than clearly accelerating |
+| ECDC communicable-disease-threats items for the DRC BDBV outbreak (retrieved 2026-10-27) | https://www.ecdc.europa.eu/en/epipulse_event/2090 , https://www.ecdc.europa.eu/en/epipulse_event/2091 | qualitative cross-check only: 9 637 cases / 4 646 deaths from data to 19 Oct, and 9 704 / 4 687 published a day later — both reproduce the in-repo series at the dates the data refer to (ECDC labels items by publication date, a day after the data date); characterised as steady rather than clearly accelerating |
 | CDC, "Modeled Scenario Projections for the Ebola Disease Outbreak Caused by Bundibugyo Virus, 2026", MMWR 75(22) | https://cdc.gov/mmwr/volumes/75/wr/mm7522e1.htm | high-level scenario context only: a branching-process model calibrated to deaths as of 24 May gave a 65 % chance of >20 000 cases within 3 months at 20 % isolation, falling to ≈5 % chance of ≥10 000 cases at 70 % isolation. Calibrated five months before the anchor; used **only** to place the isolation-coverage lever qualitatively, not to set any number |
 | Research Square preprint, SEIDR model of the 2026 BDBV outbreak | https://www.researchsquare.com/article/rs-10980908/v1 | high-level parameter context: R₀ ≈ 1.83 (95 % CI 1.81–1.84) as of 2026-07-31 — i.e. still above 1, consistent with a non-declining central path |
 | Funk et al., "Assessing the performance of real-time epidemic forecasts: Ebola in Western Area, Sierra Leone, 2014–15", PLOS Comput Biol 2019 | https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1006785 | good calibration achievable at 1–2 weeks, deteriorating rapidly beyond → the trend damping `PHI` and the horizon-growing shock terms |
@@ -164,9 +164,10 @@ throughput from `npi_summary.json`; isolation census from the reference series' 
   a missing publication day, not a reported daily count. The only true dump in this outbreak
   remains 2026-07-22 (+369 cases / +236 deaths in one day). Nothing of that scale has occurred
   since, so the anchor week is not inflated by catch-up.
-* **The anchor week's rise is not a single day.** Daily confirmations ran 97, 85, 67, 71, 51,
-  60, 88; daily confirmed deaths 41, 44, 41, 41, 30, 46, 38. Removing the largest day still
-  leaves 421 cases / 234 deaths over six days = 491 / 273 on a seven-day basis.
+* **The anchor week's rise is not a single day.** Daily confirmations ran 97, 85, 67, 61, 51,
+  60, 88 (sum 509); daily confirmed deaths 41, 44, 41, 40, 30, 46, 38 (sum 280). Removing each
+  series' own largest day still leaves 412 cases and 234 deaths over six days, i.e. **481 cases
+  and 273 deaths on a seven-day basis** — for deaths, still above either preceding week.
 * **The two blank days are closed, not interpolated** (see §1.3).
 * **Testing is not collapsing or exploding.** INSP's published count of positive samples equals
   the day's new confirmed cases on every day where both appear, so weekly cases are
@@ -411,7 +412,7 @@ weekly means where d−7 ≤ 0:
 | +1 | 592.5 | 590.0 | 0.5195 | **306.5** |
 | +2 | 531.0 | 528.2 | 0.5244 | **277.0** |
 | +3 | 541.1 | 538.7 | 0.5292 | **285.1** |
-| +4 | 547.7 | 547.7 | 0.5341 | **292.5** |
+| +4 | 549.8 | 547.7 | 0.5341 | **292.5** |
 
 ### 9.5 Why the published medians sit ~1–3 % above the central path
 
@@ -440,11 +441,12 @@ each published quantile**:
 | cases | **412** | 423.4 | **45.6** |
 | deaths | **239** | 202.3 | **76.7** |
 
-**Read: the case path was right, the death path was too low.** The prior run's case median
-implied 60.5 cases/day and the series delivered 68.7/day over those six days — but its interval
-was wide enough that the observation landed essentially at the median once the shorter window is
-accounted for. Its death median implied 33.7/day against an observed **39.8/day**, putting the
-observation between the 50 % and 60 % upper bounds, at roughly the 77th percentile.
+**Read: the case path was essentially right, the death path was too low.** The prior run's
+case median implied **70.6 cases/day** and the series delivered **68.7/day** over those six
+days — a 2.7 % overshoot, landing just below the median at the 46th percentile. Its death
+median implied **33.7 deaths/day** against an observed **39.8/day** — an 18 % undershoot,
+putting the observation between the 50 % and 60 % upper bounds, at roughly the 77th
+percentile.
 
 The run before it (2026-10-13, anchor 2026-10-10, `+1` = 2026-10-18, an 8-day window) is fully
 scorable and was low on **both**:
@@ -563,7 +565,7 @@ between horizons is explicit, not assumed afterwards.
   301, a ratio of 3.08, implying −11.8 %/week to +15.4 %/week against the anchor week's 280)
   because ψ′ carries its own two shock terms on top of everything the case path carries.
 * **Cumulative bands are much tighter in relative terms** (cases at +4: 11 678–13 105 around
-  12 244, ±~6 %) because 9 964 of the cumulative total is already known. The cumulative
+  12 244, i.e. +7.0 % / −4.6 %) because 9 964 of the cumulative total is already known. The cumulative
   quantiles are *not* the sums of the `new` quantiles: they are the marginal quantiles of the
   accumulated paths. Only at `+1` does the identity hold at every quantile, and the script
   imposes it exactly (`CC[0] = anchor + NC[0]`).

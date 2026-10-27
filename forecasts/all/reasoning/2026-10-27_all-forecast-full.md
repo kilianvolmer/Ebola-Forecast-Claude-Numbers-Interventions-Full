@@ -413,7 +413,7 @@ underreporting nor late reporting.
 **Current dynamics, both metrics, on the new-count curves (never the cumulative).**
 
 *Cases.* Weekly new confirmed (anchor-aligned) **395 → 477 → 434 → 477 → 509**; 7-on-7 ×1.067,
-14-on-14 ×1.082 (per week), 28-on-28 ×0.936; 5-week log-linear slope **+5.07 %/week**, 4-week
+14-on-14 ×1.082 over two weeks (+3.96 %/week), 28-on-28 ×0.936 over four weeks; 5-week log-linear slope **+5.07 %/week**, 4-week
 **+2.89 %**, 8-week **−2.24 %**. Doubling time on the 7-on-7 read **74 days**; halving time on the
 28-on-28 read **295 days** — i.e. slow drift either way, no decisive doubling or halving. **Rt
 proxy at the model's anchor rate 1.055.**
@@ -772,11 +772,11 @@ distribution.
 **Numbers ↔ turning points.** Identical object: the same 250 000 paths, the same latent daily
 intensities, the same `r0`. The regime probabilities are path weights, not a classification of
 the median. Consistency check: the median case path moves from 70.95 to 68.81 cases/day over the
-four blocks, about **−0.75 %/week** — comfortably inside ±`TP_DELTA` of its own `r0`, so the
+four block midpoints, about **−1.0 %/week** — comfortably inside ±`TP_DELTA` of its own `r0`, so the
 modal regime must be `continued_trend`, and it is (0.56–0.69). And `peak_decline` for cases
 (0.09 → 0.17) is roughly the mass below `lo50` at +4 translated into a *sustained-rate*
-statement: `lo50 = 423` at +4 is −14.5 % on the anchor week, i.e. −3.9 %/week, just inside the
-−4.5 % threshold — so `peak_decline` at +4 should sit a little under 0.25 once the share of that
+statement: `lo50 = 423` at +4 is −14.5 % on the anchor-week level of 494.9, i.e. −3.8 %/week, just inside
+the −4.5 % threshold — so `peak_decline` at +4 should sit a little under 0.25 once the share of that
 mass arising from one-off reporting noise rather than a rate change is removed. 0.17 is
 consistent.
 
@@ -836,9 +836,10 @@ Uganda's rises about half as much; on `ituri_rebound` paths South Sudan rises mo
 Numbers medians are near flat, those multipliers are ≈1 at the median. Consistency of the hotspot
 read with §2.2: the three largest exposure terms (Ituri 258.4, North Kivu 190.4, Haut-Uélé 29.1
 effective cases/week) are exactly the three provinces INSP reports with daily confirmations
-throughout 19–24 October, and the component whose relative weight rose this week — the extension,
-up 220 → 231 cases/week and 36 % → 42 % of the national total — is the one that drives Uganda's
-North Kivu corridor and, through Nord-Ubangi, CAR's.
+throughout 19–24 October, and the province whose relative weight rose this week — North Kivu,
+up 173 → 202 cases/week and 35.6 % → 41.9 % of the national total (the extension as a whole
+220 → 231, 45 % → 48 %) — is the one that drives Uganda's Beni–Kasindi corridor and, through
+Nord-Ubangi, CAR's.
 
 ---
 

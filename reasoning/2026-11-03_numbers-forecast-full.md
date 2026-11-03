@@ -413,10 +413,11 @@ is also smaller than that single week suggested.
 > **total ψ′ drift = +0.00658/week**, with total movement capped at `PSI_TOTAL_DRIFT_CAP` = 0.030
 > and ψ′ clamped to [`PSI_FLOOR`, `PSI_CEIL`] = [0.38, 0.64] on every path.
 
-ψ′ therefore runs **0.5238 → 0.5303 → 0.5369 → 0.5435** across the four windows. Excluding the
-harmonisation branch, that implies a cumulative reported CFR of **49.3 % at +4** against
-48.75 % at the anchor — the same +0.5 pp per four weeks the series has actually done
-(48.3 % on 2026-10-03 → 48.75 % on 2026-10-31).
+ψ′ therefore runs **0.5238 → 0.5303 → 0.5369 → 0.5435** across the four windows. On the
+central (shock-free) path that gives a cumulative reported CFR of **49.5 % at +4** against
+48.75 % at the anchor, and the identical model with the harmonisation term switched off
+publishes a +4 median of 6 285 deaths on 12 678 cases = **49.6 %** — close to the +0.5 pp per
+four weeks the series has actually done (48.3 % on 2026-10-03 → 48.75 % on 2026-10-31).
 
 ---
 
@@ -454,12 +455,14 @@ deaths of whichever window contains a uniformly drawn day in 1…29.
 **What it does to the numbers.** 44 783 of 150 000 paths (29.9 %) carry it. Per window the
 probability is 0.30 × span/29, i.e. 8.3 % at +1 and 7.2 % at +2…+4, which puts the step inside
 the top decile of each `new deaths` distribution — that is why `hi80` and `hi90` for deaths jump
-away from `hi70` (at +1: hi70 389, hi80 434, hi90 584, against a median of 316). On the
-cumulative rows the effect compounds differently: at +4 there is a 30 % chance the step has
-already landed, which lifts the *median* of the mixture to the ≈71st percentile of the
-no-harmonisation branch, i.e. from ≈6 250 to the published **6 372**. The deaths medians at
-+2…+4 therefore sit a little above what ψ′ × cases alone would give, and this is the single
-reason the implied cumulative CFR at +4 is 50.3 % rather than 49.3 %.
+away from `hi70` (at +1: hi70 389, hi80 434, hi90 584, against a median of 316). More precisely, at +1 the harmonisation branch occupies the top
+8.3 % of the mixture, so `hi80` = 434 is the *ordinary* branch's ≈98th percentile pushed
+outward, while `hi90` = 584 sits inside the harmonisation branch itself. On the cumulative
+rows the effect compounds differently: at +4 there is a 30 % chance the step has already
+landed, which lifts the *median* of the mixture to the ≈71st percentile of the
+no-harmonisation branch — from **6 285** (the identical model with `P_HARMONISATION = 0`) to
+the published **6 372**, i.e. **+87**. That is also why the implied cumulative CFR at +4 is
+50.3 % rather than the 49.6 % the same model gives with the term switched off.
 
 ---
 
@@ -634,9 +637,10 @@ Median percentile of the observation: **74.6 overall (70.8 cases, 76.0 deaths)**
 better picture than a week ago: the 50 % band is exactly calibrated, the 30–40 % bands are
 exactly calibrated, and only the outer bands over-cover. The residual under-centring is
 concentrated in the two oldest runs (2026-09-29 and 2026-10-06, which were issued while the
-series was climbing out of the trough and missed badly); the four most recent fully-scorable
-rows sit at percentiles 54.7, 44.2, 79.5, 57.3, and the partly-scorable 2026-10-27 rows at 36.6
-and 38.7.
+series was climbing out of the trough and missed badly). The two fully-scorable rows from the
+2026-10-20 run sit at percentiles 54.7 and 79.5, its two partly-scorable `+2` rows at 44.2 and
+57.3, and the partly-scorable 2026-10-27 rows at 36.6 and 38.7 — i.e. the recent runs are
+roughly centred, with deaths still the weaker of the two.
 
 ### 11.3 What changed as a result
 
@@ -700,7 +704,7 @@ between horizons is explicit, not imposed afterwards. The dependence structure i
 | term | value | what it is scaled against |
 |---|---|---|
 | `SD_OFFSET` | 0.045 | persistent per-path error in the weekly rate — the part that compounds |
-| `SD_RW` | 0.055 | fresh step per window. The twelve weekly case totals change by sd(log) ≈ 0.13 week on week; negative-binomial reporting noise accounts for ~0.10, leaving ~0.09 of genuine rate innovation, split between these two terms |
+| `SD_RW` | 0.055 | fresh step per window. The twelve weekly case totals change by sd(log) = **0.124** week on week (11 changes, weeks ending 2026-08-15 … 10-31); negative-binomial reporting noise accounts for ~0.10, leaving ~0.07–0.09 of genuine rate innovation, split between these two terms |
 | `P_CONTROL` / `G_CONTROL` | 0.30 / −0.095 | from +2. ±9.5 %/week sustained reproduces the series' own largest multi-week swings: −18 %/week for two weeks to 2026-09-26, +17 %/week for two weeks to 2026-08-15 |
 | `P_EXPANSION` / `G_EXPANSION` | 0.26 / +0.095 | magnitudes symmetric so the mixture **widens** without moving the median; only the probabilities differ |
 | `SD_REPORT` | 0.060 | one per window: publication-calendar risk. 2026-10-03 had no sitrep; 2026-10-07/08 were blank; 2026-10-30 is blank for deaths |
@@ -722,13 +726,13 @@ between horizons is explicit, not imposed afterwards. The dependence structure i
 * **+1 is the tightest** because only ~1.1 weeks of rate error has accumulated, the regime
   mixture has not yet activated, and three of the eight days have already elapsed (unreported,
   but their epidemiology is fixed). The width is deliberately close to the *naive-persistence*
-  error of this series: sd(log weekly change) ≈ 0.13 gives a ×1.24/÷1.24 band, a ratio of ≈1.54.
+  error of this series: sd(log weekly change) = 0.124 gives a ×1.23/÷1.23 band, a ratio of ≈1.50.
   It is **wider than a 7-day window would be**, because the window is 8 days: count noise scales
   with the window and one extra day of growth uncertainty is carried.
 * **+2 widens modestly** — one more walk step plus the regime mixture switching on.
 * **+3 and +4 widen sharply and asymmetrically**, because the persistent offset and the regime
   shift both compound linearly in the exponent. At +4 the 5th and 95th percentiles of new cases
-  correspond to **−12.5 %/week and +17.9 %/week sustained for four weeks** against the anchor
+  correspond to **−12.6 %/week and +18.1 %/week sustained for four weeks** against the anchor
   week's 503, both inside — but not far inside — what this series has actually done. The right
   tail is fatter: that is lognormal geometry plus the backlog term, not an extra assumption.
   The extra width at +4 is also deliberate on external grounds: the rolling-origin evaluation of
@@ -737,9 +741,10 @@ between horizons is explicit, not imposed afterwards. The dependence structure i
 * **Deaths are proportionally much wider than cases at every horizon**, and the gap is larger
   than last run (+4 ratio 3.74 against cases' 3.34), because ψ′ carries its own two shock terms
   *and* the deaths rows carry the harmonisation branch. The upper deaths bands are **mixture
-  bands**: at +1, hi70 = 389 is still the ordinary distribution while hi80 = 434 and hi90 = 584
-  are mostly the harmonisation branch. A reader who is confident the harmonisation will not be
-  reinstated should read the deaths rows up to about `hi70` and ignore `hi80`/`hi90`.
+  bands**: at +1, hi90 = 584 lies inside the harmonisation branch and hi80 = 434 is the
+  ordinary branch's extreme tail pushed outward by it, while the median and everything below it
+  are essentially untouched. A reader who is confident the harmonisation will not be reinstated
+  should use the `P_HARMONISATION = 0` figures tabulated in §14.4.
 * **Cumulative bands are much tighter in relative terms** (cases at +4: 12 115–13 530 around
   12 678, i.e. +6.7 % / −4.4 %) because 10 467 of the cumulative total is already known. The
   cumulative quantiles are *not* the sums of the `new` quantiles: they are the marginal quantiles
@@ -761,9 +766,9 @@ Anchor 2026-10-31: **10 467** confirmed cases, **5 103** confirmed deaths.
 | +3 | 2026-11-22 | 22 | **531** | **12 135** | **293** | **6 036** |
 | +4 | 2026-11-29 | 29 | **535** | **12 678** | **301** | **6 372** |
 
-Implied cumulative reported CFR at +4: **50.3 %** (48.75 % at the anchor). Roughly a third of that
-rise is the ψ′ drift (which on its own would give 49.3 %) and the rest is the harmonisation
-mixture lifting the cumulative-death median.
+Implied cumulative reported CFR at +4: **50.3 %** (48.75 % at the anchor), a rise of +1.56 pp.
+Just over half of it (+0.82 pp, to 49.6 %) is the ψ′ drift plus the case path; the rest
+(+0.74 pp) is the harmonisation mixture lifting the cumulative-death median.
 
 For comparison with last week at the overlapping horizon **2026-11-22**: this run gives 12 135
 cumulative cases and 6 036 cumulative deaths; the 2026-10-27 run gave **12 244** and **6 042**.
@@ -819,10 +824,21 @@ The CSV carries all nine central intervals (10 %, 20 %, …, 90 %) for each of t
    repository or on the open web at the cutoff says whether INSP will reinstate the 29 October
    reconciliation. 0.30 is a deliberate middle between "a formal national-provincial
    reconciliation covering 97 % of the epicentre's health zones, already adopted by Africa CDC"
-   and "INSP's very next report dropped it and the processed series rejected it". At 0.15 the
-   deaths `hi90` rows would fall by roughly 100–150 and the `+4` cumulative-death median by
-   ≈60; at 0.50 they would rise by about as much again. Everything below `hi70` on the deaths
-   rows is almost unaffected by this parameter.
+   and "INSP's very next report dropped it and the processed series rejected it". The script
+   was re-run at 0.00, 0.15 and 0.50 with every other parameter and the seed unchanged; the
+   deaths rows move as follows (the case rows are untouched, since `HARM_CASE_FRAC = 0`):
+
+   | | P=0.00 | P=0.15 | **P=0.30 (published)** | P=0.50 |
+   |---|---|---|---|---|
+   | new deaths +1, median | 311 | 313 | **316** | 320 |
+   | new deaths +1, hi90 | 404 | 459 | **584** | 680 |
+   | new deaths +4, median | 291 | 297 | **301** | 310 |
+   | new deaths +4, hi90 | 522 | 572 | **621** | 690 |
+   | cum. deaths +4, median | 6 285 | 6 326 | **6 372** | 6 451 |
+   | cum. deaths +4, hi90 | 6 731 | 6 867 | **6 959** | 7 055 |
+
+   The medians move by at most ±3 % across the whole range of the parameter and the lower
+   bounds not at all; it is the upper decile that carries the assumption.
 5. **ψ′ is modelled on reported, confirmed quantities only.** It is a *reporting* ratio, not a
    clinical case-fatality ratio, and it moves with the community-death share and the provincial
    mix as much as with severity. Its 0.64 community share is the main reason it sits near 0.52:

@@ -293,7 +293,7 @@ lagC = sum(WC[-4:]) - 3 * WC[-1] / 7 + 3 * WC[-5] / 7
 print(f"    28-day, cases lagged 3 days       {sum(WD[-4:]):.0f}/{lagC:.0f} = {sum(WD[-4:])/lagC:.4f}")
 print(f"    outcome-known (D/(D+R))           {ANCHOR_D}/({ANCHOR_D}+{int(Ri(ANCHOR))}) = "
       f"{ANCHOR_D/(ANCHOR_D+Ri(ANCHOR)):.4f}  (recoveries are reported later -> upper bound)")
-print(f"    cases still in isolation at the anchor: {ISO[ANCHOR]}; unresolved confirmed cases "
+print(f"    suspected cases in isolation at the anchor: {ISO[ANCHOR]}; unresolved confirmed cases "
       f"{ANCHOR_C-ANCHOR_D-int(Ri(ANCHOR))}")
 
 # -------------------------------------------------------- 5. previous run ----

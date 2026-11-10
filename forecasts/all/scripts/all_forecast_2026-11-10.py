@@ -624,10 +624,14 @@ rho_C = np.clip(rho_D * cfr_true / cfr_obs
 ur_rows = []
 for metric, rr in (("cases", rho_C), ("deaths", rho_D)):
     qr = np.percentile(rr, QLEVELS)
+    # the two derived quantities are monotone transforms of the WRITTEN (3-dp) reporting rate, so
+    # a reader can reproduce them exactly from the published row; bounds swap sides because both
+    # transforms are decreasing in the reporting rate.
+    qw = np.round(qr, 3)
     base = [FORECAST_DATE.isoformat(), ANCHOR_DATE.isoformat(), COUNTRY, metric]
-    ur_rows.append(base + ["reporting_rate"] + [f"{v:.3f}" for v in qr])
-    ur_rows.append(base + ["underreporting_rate"] + [f"{1 - v:.3f}" for v in qr[::-1]])
-    ur_rows.append(base + ["underreporting_factor"] + [f"{1 / v:.2f}" for v in qr[::-1]])
+    ur_rows.append(base + ["reporting_rate"] + [f"{v:.3f}" for v in qw])
+    ur_rows.append(base + ["underreporting_rate"] + [f"{1 - v:.3f}" for v in qw[::-1]])
+    ur_rows.append(base + ["underreporting_factor"] + [f"{1 / v:.2f}" for v in qw[::-1]])
 with open(OUT / "underreporting" / TAG, "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(("forecast_date,anchor_date,country,metric,quantity," + ",".join(QCOLS)).split(","))

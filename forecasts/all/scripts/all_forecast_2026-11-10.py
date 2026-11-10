@@ -124,9 +124,9 @@ LEVEL_D = (LEVEL_W[0] * FIT4_D + LEVEL_W[1] * FIT5_D
 # reported deaths per reported case at the anchor: half the level ratio, half the pooled 28-day
 # ratio (987/1942 = 0.5082).  The weekly ratio has run 0.472, 0.550, 0.521, 0.486 -- no trend.
 RHO0 = 0.5 * (LEVEL_D / LEVEL_C) + 0.5 * (987.0 / 1942.0)         # 0.5059
-RHO0_SD = 0.055        # log sd on the anchor ratio (0.050 last run; raised, the ratio moved
+RHO0_SD = 0.058        # log sd on the anchor ratio (0.050 last run; raised, the ratio moved
                        # 0.521 -> 0.486 in one week)
-L0_SD = 0.060          # log sd of the anchor level (0.052 last run; raised after the +1 miss)
+L0_SD = 0.068          # log sd of the anchor level (0.052 last run; raised after the +1 miss)
 
 # ---- 2.2  two components: Ituri and the "extension" -------------------------
 # Weekly confirmed cases by component, reconstructed from the INSP province splits in
@@ -146,7 +146,7 @@ LVL_I, LVL_E = LVL_I_RAW * _sc, LVL_E_RAW * _sc                           # 216.
 # fitted slope (-0.0429) agrees; the extension's long-run growth is real but its last week turned
 # down, so its read is shrunk harder.
 R_I_MU, R_E_MU = -0.045, +0.020
-R_SD = 0.030           # per-component uncertainty on the current drift
+R_SD = 0.036           # per-component uncertainty on the current drift
 R_CLIP = 0.16          # |weekly drift| cap
 # implied national current growth, exposure-weighted:
 R0_NATIONAL = (LVL_I * R_I_MU + LVL_E * R_E_MU) / LEVEL_C                 # -0.00964/week
@@ -174,7 +174,7 @@ ASC_SIG = 0.025        # /wk, persistent ascertainment random walk, cases
 ASC_D_SIG = 0.022      # /wk, deaths (post-mortem swab coverage)
 RHO_DRIFT_MU = +0.004  # /wk on log rho: North Kivu's share of weekly cases rose 0.32 -> 0.47
 RHO_DRIFT_SD = 0.012   # over four weeks and its published CFR (54.8%) is above the national 48.7%
-SIG_C, SIG_D = 0.058, 0.082    # one-off block observation noise (log sd at a 7-day block);
+SIG_C, SIG_D = 0.062, 0.086    # one-off block observation noise (log sd at a 7-day block);
                                # residual sd of log weekly counts about the 8-week fit is
                                # 0.0699 / 0.0857, part of which is already in the process noise
 P_DEFER, DEFER_LO, DEFER_HI = 0.12, 0.05, 0.22   # a slice of a block's reports slips forward
@@ -468,12 +468,14 @@ for metric, nw, cm, anc in (("cases", newC[0], cumC[0], ANCHOR_C),
 # ============================================================================
 # 5.  TURNING POINTS  (from the same paths)
 # ============================================================================
-# The classified object is the path's LATENT reported weekly flow at the horizon date -- level
-# uncertainty, drift innovations, changepoints and the persistent ascertainment walks are all in
-# it, so a sustained reporting change can move the regime; the one-off block noise, the deferral
-# transfer and the one-off harmonisation step are excluded because they move one reported block,
-# not the curve.  The reference is FIXED at the model's central anchor-week level and central
-# current rate (see 2.5).
+# The classified object is the path's REPORTED weekly-equivalent new-case (new-death) flow in the
+# block ending at the horizon date -- i.e. exactly the `new` column of section 4, rescaled 7/8 at
+# +1 so every horizon is a weekly rate.  The spec defines the regimes on the reported series and
+# says reporting artifacts can change them, so the block observation noise, the deferral transfer,
+# the missing-Sunday carry-forward, the backlog dump and the Ituri harmonisation step are ALL in.
+# The reference is FIXED at the model's central anchor-week level and central current rate
+# (see 2.5): a reader scoring this call sees only the published weekly flow against the published
+# level, so the reference cannot be each path's own draw.
 def flow7(lam, end_day):
     return 7.0 * lam[idx[end_day]]
 
@@ -482,12 +484,23 @@ REF_C, REF_D = LEVEL_C, LEVEL_D
 C_REF_CASES = R0_NATIONAL
 C_REF_DEATHS = R0_NATIONAL + RHO_DRIFT_MU
 EVENTS = ["continued_trend", "any_substantial_change", "plateau", "peak_decline", "reacceleration"]
-tp_rows, tp_table = [], {}
-for metric, lam, ref, Cref in (("cases", lamC, REF_C, C_REF_CASES),
-                               ("deaths", lamD, REF_D, C_REF_DEATHS)):
+# weekly-equivalent REPORTED flow at each horizon, straight from the Numbers paths
+REP_WK_C = np.stack([newC[k] * 7.0 / BLOCK_LEN[k] for k in range(4)])
+REP_WK_D = np.stack([newD[k] * 7.0 / BLOCK_LEN[k] for k in range(4)])
+tp_rows, tp_table, tp_latent = [], {}, {}
+for metric, lam, rep, ref, Cref in (("cases", lamC, REP_WK_C, REF_C, C_REF_CASES),
+                                    ("deaths", lamD, REP_WK_D, REF_D, C_REF_DEATHS)):
     for k in range(4):
         dk = DAYS_FROM_ANCHOR[k]
-        lg = np.log(flow7(lam, dk) / ref) / (dk / 7.0)
+        # sensitivity: the same classification on the LATENT flow (one-off reporting accidents
+        # removed).  Printed only; not written.
+        lgl = np.log(flow7(lam, dk) / ref) / (dk / 7.0)
+        cl = np.abs(lgl - Cref) <= TP_DELTA
+        pl = (~cl) & (np.abs(lgl) <= TP_DELTA)
+        tp_latent[(metric, k)] = (float(cl.mean()), float(pl.mean()),
+                                  float(((~cl) & (~pl) & (lgl < Cref)).mean()),
+                                  float(((~cl) & (~pl) & (lgl >= Cref)).mean()))
+        lg = np.log(np.maximum(rep[k], 1e-6) / ref) / (dk / 7.0)
         cont = np.abs(lg - Cref) <= TP_DELTA
         plat = (~cont) & (np.abs(lg) <= TP_DELTA)
         peak = (~cont) & (~plat) & (lg < Cref)
@@ -775,9 +788,12 @@ print(f"  reference level cases {REF_C:.1f}/wk, deaths {REF_D:.1f}/wk; "
 for metric in ("cases", "deaths"):
     for k in range(4):
         p, r, med_lg = tp_table[(metric, k)]
+        lt = tp_latent[(metric, k)]
         print(f"  {metric:6s} +{k+1}  median lg {med_lg:+.4f}/wk | raw "
               + " ".join(f"{e[:4]}={p[e]:.3f}" for e in EVENTS)
               + " | written " + " ".join(f"{e[:4]}={r[e]:.2f}" for e in EVENTS))
+        print(f"            latent-only sensitivity: cont={lt[0]:.3f} plat={lt[1]:.3f} "
+              f"peak={lt[2]:.3f} reac={lt[3]:.3f}")
 print()
 print("=" * 78)
 print("SPILLOVER")

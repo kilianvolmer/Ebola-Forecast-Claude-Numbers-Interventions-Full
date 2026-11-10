@@ -934,7 +934,7 @@ print("  6. its m_cases near-wash : WRONG-FOOTED this week. Every front-end indi
 print("     improving (contact follow-up, ring opening, alert clearance) deteriorated sharply,")
 print("     and the strike channel it opened widened into a fourth province. -> m_cases +%.2f%%,"
       % CASES_M_NET)
-print("     the largest single-week lengthening of this run series.")
+print("     the largest move in either direction since the 2026-10-06 run (+5.6%).")
 print("  7. its m_com cut (-0.30%) on Ituri burial completion : WRONG-FOOTED on its own ground.")
 print("     The +5.0 pp it banked reversed to %.1f pp within four days. -> m_com +%.2f%%"
       % (BURIAL_ITURI_EW45 - BURIAL_ITURI_EW44, COM_M_NET))

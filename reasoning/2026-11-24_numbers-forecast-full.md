@@ -613,9 +613,13 @@ small cushion, and tunes the structural terms to hit them:
 | deaths | +3 | 0.205 / 0.231 | 0.232 | **0.226** |
 | deaths | +4 | 0.253 / 0.335 | 0.268 | **0.266** |
 
-The targets sit between the realised sd (which assumes the historical bias away) and the
-realised rmse (which assumes it repeats in the same form). Deaths are targeted ~8 % wider than
-cases at every horizon because ψ carries its own two shock terms and the death rows carry the
+The targets track the realised profile, mostly sitting between the realised sd (which assumes
+the historical bias away) and the realised rmse (which assumes it repeats in the same form), and
+are smoothed across horizons so the fan grows monotonically. The deaths `+2` cell is the one
+place the target sits slightly *below* both measured values: the measured deaths sd by horizon
+runs 0.142, 0.208, 0.205, 0.253, i.e. `+2` and `+3` are indistinguishable on six and five rows
+respectively, and a fan that does not widen from +2 to +3 is not credible. Deaths are targeted
+~8 % wider than cases at every horizon because ψ carries its own two shock terms and the death rows carry the
 harmonisation branch. `+1` is targeted above its realised value because this run's `+1` window
 is **9 days, not 8**, and because the last two reported days are anomalous. The script asserts
 achieved-vs-target within 0.022 at all eight cells.

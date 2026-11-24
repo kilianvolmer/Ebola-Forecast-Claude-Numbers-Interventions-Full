@@ -173,20 +173,33 @@ for n in (4, 5, 6, 8):
     print(f"  {n}-wk fit  cases end {ec:7.1f} slope {sc:+.5f} mean {mean(WC[-n:]):7.1f}"
           f" | deaths end {ed:6.1f} slope {sd:+.5f} mean {mean(WD[-n:]):6.1f}")
 # daily log-linear fit over the last 10 and 14 days (catches a within-week break)
-dsq = sorted(d for d in C if C[d] is not None and d >= ANCHOR - dt.timedelta(16))
+dsq = sorted(d for d in C if C[d] is not None and d >= ANCHOR - dt.timedelta(31))
 inc = [(b, C[b] - C[a], D[b] - D[a], (b - a).days) for a, b in zip(dsq[:-1], dsq[1:])]
-for n in (7, 10, 14):
+daily_slopes = {"cases": {}, "deaths": {}}
+for n in (7, 10, 14, 17, 21, 28):
     sel = [x for x in inc][-n:]
     xs = [(x[0] - ANCHOR).days for x in sel]
     for nm, j in (("cases", 1), ("deaths", 2)):
         ys = [math.log(max(x[j] / x[3], 0.5)) for x in sel]
         mx, my = mean(xs), mean(ys)
         sl = sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / sum((a - mx) ** 2 for a in xs)
+        daily_slopes[nm][n] = 7 * sl
         print(f"  daily log-linear fit, last {n:2d} daily increments, {nm:6s}: "
               f"slope {7*sl:+.5f}/wk, fitted value at the anchor {math.exp(my + sl*(0-mx))*7:7.1f}/wk")
 for nm, rd in (("cases", reads_C), ("deaths", reads_D)):
     print(f"  {nm:7s} reads {{" + ", ".join(f"{k}:{v:+.4f}" for k, v in rd.items()) + "}")
     print(f"          simple mean of the {len(rd)} reads = {mean(rd.values()):+.5f}")
+# THE drift read set actually used by the model: the five ratio reads, the four WEEKLY
+# log-linear fits and the four DAILY log-linear fits.  The 4-on-4 and 5-on-5 reads are excluded
+# (both windows are dominated by the 109-case day of 17 November) and the 10-day daily fit is
+# excluded (numerically unstable at -0.269/wk).
+USE = ["7on7", "14on14", "28on28", "sun7on7", "sun14on14", "fit4", "fit5", "fit6", "fit8"]
+for nm, rd, dly in (("cases", reads_C, daily_slopes["cases"]),
+                    ("deaths", reads_D, daily_slopes["deaths"])):
+    vals = [rd[k] for k in USE] + [dly[n] for n in (14, 17, 21, 28)]
+    print(f"  {nm:7s} MODEL read set ({len(vals)} reads): "
+          + ", ".join(f"{v:+.5f}" for v in vals))
+    print(f"          simple mean = {mean(vals):+.5f}   x 0.90 shrink = {0.90*mean(vals):+.5f}")
 
 lr = [math.log(WC[i] / WC[i - 1]) for i in range(1, 12)]
 lrd = [math.log(WD[i] / WD[i - 1]) for i in range(1, 12)]

@@ -78,4 +78,4 @@ forecast_date,anchor_date,days_from_anchor,source_countries,neighbour_country,ev
 2026-11-24,2026-11-20,9,DRC,ANY_NEIGHBOUR,local_transmission,+1,2026-11-29,0.000
 2026-11-24,2026-11-20,16,DRC,ANY_NEIGHBOUR,local_transmission,+2,2026-12-06,0.012
 2026-11-24,2026-11-20,23,DRC,ANY_NEIGHBOUR,local_transmission,+3,2026-12-13,0.029
-2026-11-24,2026-11-20,30,DRC,ANY_NEIGHBOUR,local_transmission,+4,2026-12-20,0.044
+2026-11-24,2026-11-20,30,DRC,ANY_NEIGHBOUR,local_transmission,+4,2026-12-20,0.045

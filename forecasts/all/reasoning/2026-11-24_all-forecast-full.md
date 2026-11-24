@@ -35,10 +35,10 @@ used in §3.5 is coded by series expansion / continued fraction inside the scrip
 > North Kivu's positivity among *new* samples from living suspects fell **16.0 % → 2.7 % → 4 %**.
 > The model therefore sets the level at **421.1 cases/week** (last run 457.8) — which is also
 > where the **median and the trimmed mean of the last seven daily increments** land (420 and 417
-> per week) — and the current growth rate at **−3.10 %/week**, an Rt proxy of **0.934**, the first
+> per week) — and the current growth rate at **−2.97 %/week**, an Rt proxy of **0.937**, the first
 > clearly negative rate this model has carried. Medians: **~531 new cases over the 9-day bridge to
-> 29 November, then ~401 → 387 → 375 a week**, cumulative **13 087 cases / 6 492 deaths by
-> 13 December** and **13 466 / 6 703 by 20 December**. Two structural changes follow: the level
+> 29 November, then ~402 → 388 → 376 a week**, cumulative **13 089 cases / 6 493 deaths by
+> 13 December** and **13 469 / 6 705 by 20 December**. Two structural changes follow: the level
 > uncertainty is **raised hard** (`L0_SD` 0.062 → **0.100**) so that the `+1` band spans both the
 > "break is real" and the "the 17 Nov batch emptied the pipeline" readings, calibrated to the
 > empirical week-on-week log sd of 0.136; and deaths now follow an **explicitly lagged** case
@@ -127,16 +127,17 @@ worth only 9 % of paths.
    0.18/0.15/0.07/0.17/0.27/0.16**. Two robust estimators of the same quantity agree with the
    result: the **median of the last seven daily increments is 60/day = 420/week** and the
    20 %-trimmed mean is 59.6/day = **417/week**.
-2. **The drift turns clearly negative.** `R0_NATIONAL` −0.0072 → **−0.0310/week** (Rt proxy 0.984
-   → **0.934**), set as the simple mean of **thirteen** documented reads (−0.03442) shrunk 10 %
-   toward zero. Last run's drift was within noise of zero; this one is not.
+2. **The drift turns clearly negative.** `R0_NATIONAL` −0.0072 → **−0.0297/week** (Rt proxy 0.984
+   → **0.937**), set as the simple mean of **thirteen** documented reads (−0.03297, printed by
+   `diagnostics_2026-11-24.py` as the "cases MODEL read set") shrunk 10 % toward zero. Last run's
+   drift was within noise of zero; this one is not.
 3. **Level uncertainty raised hard**: `L0_SD` 0.062 → **0.100**, so that the `+1` block's total
    log sd (≈0.13) matches the **empirical week-on-week log sd of the reported case series over the
    last 11 weeks, 0.136**. Last run's band was materially narrower than that benchmark; with the
    week (446/wk) and the last two days (287/wk) disagreeing by 35 %, it had to widen.
 4. **Component drifts pinned to the national drift.** `COMP_SHRINK` 0.50 → **0.15**, and the
    construction is changed so the exposure-weighted mean of the two component drifts equals
-   `R0_NATIONAL` **exactly**. `R_I_MU = −0.0384`, `R_E_MU = −0.0238`; the surviving tilt is
+   `R0_NATIONAL` **exactly**. `R_I_MU = −0.0371`, `R_E_MU = −0.0225`; the surviving tilt is
    ±0.7 %/week, i.e. immaterial, which is the honest conclusion after three sign flips.
    `R_SD` 0.042 → **0.050**.
 5. **Deaths now follow an explicitly lagged case intensity**, `LAG_D = 5` days, renormalised so
@@ -298,24 +299,27 @@ confirmed deaths for epidemiological week 46** — identical to the in-repo Sund
 Growth reads (`r` per week, natural log; `diagnostics_2026-11-24.py` §2):
 
 ```
-anchor-aligned  7-on- 7  cases  438 ->  446  r = +0.01810   deaths  230 ->  243  r = +0.05499
-               14-on-14  cases  910 ->  884  r = -0.06257   deaths  499 ->  473  r = -0.02676
-               28-on-28  cases 1887 -> 1886  r = -0.00013   deaths  963 ->  972  r = +0.00553
-Sunday calendar 7-on- 7  cases  458 ->  442  r = -0.03555   deaths  228 ->  239  r = +0.04712
-               14-on-14  cases  930 ->  900  r = -0.04259   deaths  467 ->  467  r = -0.05759
+anchor-aligned  7-on- 7  cases  438 ->  446  r = +0.01810   deaths  230 ->  243  r = +0.05498
+               14-on-14  cases 1002 ->  884  r = -0.06265   deaths  499 ->  473  r = -0.02676
+               28-on-28  cases 1887 -> 1886  r = -0.00013   deaths  951 ->  972  r = +0.00546
+Sunday calendar 7-on- 7  cases  458 ->  442  r = -0.03556   deaths  228 ->  239  r = +0.04712
+               14-on-14  cases  980 ->  900  r = -0.04258   deaths  524 ->  467  r = -0.05758
 log-linear fit slopes  cases  4wk -0.06203  5wk -0.02718  6wk -0.02523  8wk -0.00665
                       deaths  4wk -0.02037  5wk -0.02916  6wk -0.00049  8wk +0.00702
 fit endpoints          cases  4wk 428.2  5wk 443.4   4wk mean 471.5
                       deaths  4wk 235.5  5wk 233.5   4wk mean 243.0
-daily log-linear fits  cases  14d -0.02979  17d -0.06527  21d -0.03514  28d -0.07348
-                      deaths  14d +0.05674  17d +0.01486  21d -0.00091  28d -0.02790
+daily log-linear fits  cases  14d -0.02979  17d -0.06531  21d -0.02782  28d -0.06185
+                      deaths  14d +0.05674  17d +0.01489  21d +0.00807  28d -0.03936
+   (fitted to the published reporting-day increments, each divided by its own block length;
+    the 7- and 10-day fits are also printed by the diagnostics but are excluded from the model
+    read set as numerically unstable: -0.47/wk and -0.27/wk)
 ```
 
 Week-on-week log ratios over the last 11 weeks have sd **0.1359** (cases) and **0.1591** (deaths);
 residual sd about the 8-week log-linear fit is **0.0613** and **0.0560**. Day-of-week effects are
 weak (ratios 0.953–1.102 for cases since 1 September — Friday, the anchor's weekday, is the lowest
-at 0.953, which accounts for only about 1 of the 20-case gap between 20 November and the weekly
-mean).
+at 0.953, so the day-of-week effect explains only about 3 of the 24.7-case gap between the
+39 reported on Friday 20 November and the week's 63.7/day mean).
 
 **The anchor level.** The blend keeps the four weekly terms of the previous runs and adds two
 recent-days terms, because the question this week is precisely whether the last days are a new
@@ -352,10 +356,11 @@ because both windows are dominated by the 109 batch, and the 10-day daily fit is
 numerically unstable at −0.269/wk):
 
 ```
-+0.01810, -0.06257, -0.00013, -0.03555, -0.04259,
--0.06203, -0.02718, -0.02523, -0.00665,
--0.02979, -0.06527, -0.03514, -0.07348        simple mean = -0.03442/week
-R0_NATIONAL = -0.03442 x 0.90 = -0.03098/week
++0.01810, -0.06265, -0.00013, -0.03556, -0.04258,     (the five ratio reads)
+-0.06203, -0.02718, -0.02523, -0.00665,               (weekly fits, 4/5/6/8 weeks)
+-0.02979, -0.06531, -0.02782, -0.06185                (daily fits, last 14/17/21/28 increments)
+                                              simple mean = -0.03297/week
+R0_NATIONAL = -0.03297 x 0.90 = -0.02967/week
 ```
 
 The 10 % shrink toward zero is the standing correction for an epidemic that has repeatedly produced
@@ -364,9 +369,9 @@ apparent declines that reversed (the five weeks following a down week in the las
 15 November that the outbreak is "still not under control".
 
 **Rt proxy.** With the Gamma(15.3 d, 9.3 d) generation interval (shape 2.707, scale 5.6529 d),
-`r = −0.03098/week = −0.004426/day` gives `Rt = (1 + r·θ)^k = (1 − 0.025022)^2.707 = 0.9337`.
+`r = −0.02967/week = −0.004239/day` gives `Rt = (1 + r·θ)^k = (1 − 0.023964)^2.707 = 0.9365`.
 The relaxation target `R_INF_MU = −0.035/week` corresponds to **Rt ≈ 0.925**. The implied halving
-time at the current rate is **22.4 weeks** — a real but slow decline, not a collapse.
+time at the current rate is **23.4 weeks** — a real but slow decline, not a collapse.
 
 ### 2.3 Composition: Ituri versus the extension
 
@@ -400,9 +405,9 @@ Extension  reads  7on7 +0.2279  2wk -0.0072  4wk +0.0275  fit4 -0.0728  fit5 -0.
            mean of the six = +0.03022
 LVL_I = 206.38, LVL_E = 214.71 (the same six-term blend, rescaled to LEVEL_C)
 mbar  = (206.38 x (-0.06731) + 214.71 x (+0.03022)) / 421.09 = -0.01757
-R_I_MU = R0_NATIONAL + 0.15 x (-0.06731 + 0.01757) = -0.03098 - 0.00746 = -0.03844
-R_E_MU = R0_NATIONAL + 0.15 x (+0.03022 + 0.01757) = -0.03098 + 0.00717 = -0.02381
-check: (206.38 x (-0.03844) + 214.71 x (-0.02381)) / 421.09 = -0.03098 == R0_NATIONAL  (exact)
+R_I_MU = R0_NATIONAL + 0.15 x (-0.06731 + 0.01757) = -0.02967 - 0.00746 = -0.03713
+R_E_MU = R0_NATIONAL + 0.15 x (+0.03022 + 0.01757) = -0.02967 + 0.00717 = -0.02250
+check: (206.38 x (-0.03713) + 214.71 x (-0.02250)) / 421.09 = -0.02967 == R0_NATIONAL  (exact)
 ```
 
 **Why the construction changed.** Previous runs shrank each component read toward *zero*, which
@@ -570,22 +575,22 @@ Medians and 90 % intervals of the written rows:
 
 | horizon | block | cases new | cases cumulative | deaths new | deaths cumulative |
 |---|---|---|---|---|---|
-| +1 2026-11-29 | 9 d | **531** [427, 651] | **12 293** [12 189, 12 413] | **285** [221, 376] | **6 060** [5 996, 6 151] |
-| +2 2026-12-06 | 7 d | **401** [300, 540] | **12 697** [12 537, 12 897] | **216** [160, 312] | **6 278** [6 182, 6 467] |
-| +3 2026-12-13 | 7 d | **387** [266, 580] | **13 087** [12 833, 13 434] | **209** [145, 320] | **6 492** [6 348, 6 776] |
-| +4 2026-12-20 | 7 d | **375** [234, 639] | **13 466** [13 093, 14 036] | **202** [129, 343] | **6 703** [6 496, 7 059] |
+| +1 2026-11-29 | 9 d | **531** [427, 651] | **12 293** [12 189, 12 413] | **285** [221, 377] | **6 060** [5 996, 6 152] |
+| +2 2026-12-06 | 7 d | **402** [301, 541] | **12 698** [12 538, 12 898] | **216** [160, 313] | **6 279** [6 182, 6 468] |
+| +3 2026-12-13 | 7 d | **388** [266, 581] | **13 089** [12 834, 13 436] | **209** [145, 321] | **6 493** [6 349, 6 777] |
+| +4 2026-12-20 | 7 d | **376** [235, 641] | **13 469** [13 094, 14 040] | **203** [129, 344] | **6 705** [6 497, 7 061] |
 
 **Arithmetic behind the `+1` median.** `LEVEL_C/7 = 60.156` cases/day at the anchor; integrating the
-drift over days 1–9 with `r ≈ −0.031` relaxing toward −0.035 gives
-`9 × 60.156 × exp(−0.03098 × 5/7) = 541.4 × 0.97813 ≈ 529.5`, and the observation layer (the
+drift over days 1–9 with `r ≈ −0.0297` relaxing toward −0.035 gives
+`9 × 60.156 × exp(−0.02967 × 5/7) = 541.4 × 0.97903 ≈ 530.0`, and the observation layer (the
 deferral carry-in roughly offsetting the missing-Sunday loss) leaves the median at
-**530.9 → 531**. Per day that is **59.0/day**, against 63.7/day realised over the last 7 days,
+**531.2 → 531**. Per day that is **59.0/day**, against 63.7/day realised over the last 7 days,
 63.1/day over 14 and 67.4/day over 28. Deaths: `0.53388 × 531 = 283.5`, plus the lag and
 harmonisation branches → **285**. Excluding harmonisation paths entirely the deaths medians would
-be **283 / 214 / 207 / 200** with 90 % bands [221, 358], [159, 287], [144, 297], [128, 322].
+be **283 / 214 / 207 / 201** with 90 % bands [221, 358], [159, 287], [145, 298], [129, 323].
 
-Weekly-equivalent median flows across the four blocks: **412.9, 401.3, 387.2, 375.3** cases and
-**221.3, 215.6, 208.6, 202.3** deaths — a median path drifting down about **3.1 %/week**, matching
+Weekly-equivalent median flows across the four blocks: **413.2, 402.0, 388.1, 376.4** cases and
+**221.5, 216.0, 209.2, 203.0** deaths — a median path drifting down about **3.1 %/week**, matching
 `R0_NATIONAL` by construction.
 
 **Scenario readouts against the written `+1` distribution** (what the forecast says about six
@@ -593,10 +598,10 @@ specific futures for the 9-day block 2026-11-21 … 2026-11-29):
 
 | scenario | 9-day block | percentile of the `+1` distribution |
 |---|---|---|
-| flat at the last 6 reporting days (64.33/day) | 579.0 | **76.7th** |
-| flat at the last observed week (446/wk = 63.7/day) | 573.4 | **74.2nd** |
-| the 4-week fitted slope (−6.2 %/wk) continuing from 446 | 548.6 | 60.9th |
-| the central path (421.1/wk, −3.1 %/wk) | 529.5 | 49.2nd |
+| flat at the last 6 reporting days (64.33/day) | 579.0 | **76.5th** |
+| flat at the last observed week (446/wk = 63.7/day) | 573.4 | **74.0th** |
+| the 4-week fitted slope (−6.2 %/wk) continuing from 446 | 548.6 | 60.7th |
+| the central path (421.1/wk, −2.97 %/wk) | 530.0 | 49.2nd |
 | flat at the last 3 days (49.67/day) | 447.0 | **9.1st** |
 | flat at the last 2 days (41.0/day) | 369.0 | 4.3rd |
 
@@ -611,9 +616,9 @@ of about **0.128** against the series' own week-on-week log sd of **0.136**.
 `+1` each cumulative quantile is exactly `anchor + new` quantile (asserted in the script and
 re-asserted in the validator at all 19 levels: e.g. cases `11 762 + 427 = 12 189` and
 `11 762 + 651 = 12 413`), while at `+2…+4` the cumulative quantiles are **not** the sum of the
-`new` quantiles — the `+4` cumulative `lo90` of 13 093 is 1 331 above the anchor, whereas adding
-the four `new` lo90s would give 1 227, because no single path sits at the 5th percentile of every
-block. Cumulative quantiles are ≥ anchor and non-decreasing across horizons at every level.
+`new` quantiles — the `+4` cumulative `lo90` of 13 094 is **1 332** above the anchor, whereas adding
+the four `new` lo90s (427 + 301 + 266 + 235) would give **1 229**, because no single path sits at
+the 5th percentile of every block. Cumulative quantiles are ≥ anchor and non-decreasing across horizons at every level.
 
 **Interval width across horizons.** The 90 % width of `new` cases is **42.2 %, 59.8 %, 81.1 %,
 107.8 %** of the median; for deaths **54.5 %, 70.7 %, 83.9 %, 105.9 %**. Three things widen them:
@@ -641,13 +646,13 @@ deferral carry-in matches the 9-day bridge; and the recent level is read in the 
 **Current dynamics, both metrics.** *Cases:* weekly reported flow 538 → 464 → 438 → **446**;
 7-on-7 **+1.8 %**, 14-on-14 **−6.3 %/wk**, 28-on-28 **−0.0 %/wk**, Sunday-calendar 7-on-7
 **−3.6 %**; fitted slopes −6.2 % (4 wk), −2.7 % (5 wk), −2.5 % (6 wk), −0.7 % (8 wk) and −3.0 %,
-−6.5 %, −3.5 %, −7.3 % on the last 14/17/21/28 **daily** increments; model current rate
-**−3.10 %/week**, Rt proxy **0.934**; implied halving time `ln2 / 0.031 = 22.4 weeks`. The
+−6.5 %, −2.8 %, −6.2 % on the last 14/17/21/28 **daily** increments; model current rate
+**−2.97 %/week**, Rt proxy **0.937**; implied halving time `ln2 / 0.0297 = 23.4 weeks`. The
 distinctive feature is **intra-week**: 56, 72, 109, 67, 43, 39, with the last two days the lowest
 since early September on the largest sample volumes of the record. *Deaths:* 255 → 244 → 230 →
-**243**; 7-on-7 **+5.5 %**, 14-on-14 **−2.7 %/wk**, 28-on-28 **+0.6 %/wk**; the simple mean of the
-same thirteen reads applied to deaths is **+0.18 %/week**, i.e. **the death curve has not turned at
-all**. The model nonetheless carries deaths down at the case rate, because deaths are a lagged
+**243**; 7-on-7 **+5.5 %**, 14-on-14 **−2.7 %/wk**, 28-on-28 **+0.5 %/wk**; the simple mean of the
+same thirteen reads applied to deaths is **+0.16 %/week** (printed by the diagnostics as the
+"deaths MODEL read set"), i.e. **the death curve has not turned at all**. The model nonetheless carries deaths down at the case rate, because deaths are a lagged
 function of cases (`LAG_D = 5` days) rather than an independent process; what the lag buys is that
 deaths respond to the turn five days later than cases, which is why `peak_decline` for deaths is
 highest at `+1` and falls thereafter. The death series is also the noisier of the two (week-on-week
@@ -661,7 +666,7 @@ Nothing is classified on the median. Then
 ```
 lg_k = ln( (new_k * 7/block_len_k) / REF ) / (days_from_anchor_k / 7)      per week
 REF  = LEVEL_C = 421.1 (cases) or LEVEL_D = 234.3 (deaths)
-C    = -0.03098 (cases)  /  -0.03098 (deaths; = R0_NATIONAL + RHO_DRIFT_MU, and RHO_DRIFT_MU = 0)
+C    = -0.02967 (cases)  /  -0.02967 (deaths; = R0_NATIONAL + RHO_DRIFT_MU, and RHO_DRIFT_MU = 0)
 continued_trend   |lg - C| <= 0.045
 plateau           not continued_trend and |lg| <= 0.045
 peak_decline      neither, and lg < C
@@ -679,31 +684,31 @@ Written probabilities:
 
 | metric | horizon | continued | any change | plateau | peak_decline | reacceleration |
 |---|---|---|---|---|---|---|
-| cases | +1 | 0.36 | 0.64 | 0.12 | 0.26 | 0.26 |
-| cases | +2 | 0.43 | 0.57 | 0.13 | 0.24 | 0.20 |
-| cases | +3 | 0.44 | 0.56 | 0.13 | 0.25 | 0.18 |
+| cases | +1 | 0.37 | 0.63 | 0.11 | 0.26 | 0.26 |
+| cases | +2 | 0.43 | 0.57 | 0.12 | 0.24 | 0.21 |
+| cases | +3 | 0.45 | 0.55 | 0.12 | 0.25 | 0.18 |
 | cases | +4 | 0.44 | 0.56 | 0.12 | 0.26 | 0.18 |
-| deaths | +1 | 0.30 | 0.70 | 0.09 | 0.39 | 0.22 |
+| deaths | +1 | 0.31 | 0.69 | 0.08 | 0.39 | 0.22 |
 | deaths | +2 | 0.42 | 0.58 | 0.10 | 0.31 | 0.17 |
-| deaths | +3 | 0.47 | 0.53 | 0.11 | 0.28 | 0.14 |
-| deaths | +4 | 0.48 | 0.52 | 0.11 | 0.27 | 0.14 |
+| deaths | +3 | 0.48 | 0.52 | 0.10 | 0.28 | 0.14 |
+| deaths | +4 | 0.47 | 0.53 | 0.11 | 0.28 | 0.14 |
 
 **Reading them.**
 
-* **`plateau` jumps from 0.02–0.03 last run to 0.09–0.13**, and that is the single most
-  informative change in this table. With `C = −0.031`, the `continued_trend` set is
-  `lg ∈ [−0.0760, +0.0140]` and the `plateau` set is the strip `lg ∈ (0.0140, 0.0450]`, of width
-  **0.031** — against a width of 0.0072 last run, when the current regime was itself flat and
+* **`plateau` jumps from 0.02–0.03 last run to 0.08–0.12**, and that is the single most
+  informative change in this table. With `C = −0.0297`, the `continued_trend` set is
+  `lg ∈ [−0.0747, +0.0153]` and the `plateau` set is the strip `lg ∈ (0.0153, 0.0450]`, of width
+  **0.0297** — against a width of 0.0072 last run, when the current regime was itself flat and
   "plateau" was almost entirely absorbed into `continued_trend`. Now that the model's central
   statement is *decline*, "the curve goes flat instead" is a genuinely distinct outcome and it
-  carries about one chance in eight.
+  carries about one chance in nine.
 * **The shape is non-monotone, rising then flattening**, which the spec allows (these are
   point-in-time, not cumulative). The reason is arithmetic: the band is a *rate* band of
   ±4.5 %/week, so at `+1` it allows the weekly flow only ±5.9 % around `REF·exp(C·9/7)` — for
-  cases, **[382, 429]** — whereas at `+4` it allows ±21.0 %, **[304, 447]**. A single block's
+  cases, **[383, 429]** — whereas at `+4` it allows ±21.0 %, **[306, 450]**. A single block's
   reported count lands in a ±6 % window less often than a four-week average rate lands in a ±21 %
   window.
-* **`peak_decline` (0.24–0.26 for cases) slightly outranks `reacceleration` (0.18–0.26)** at every
+* **`peak_decline` (0.24–0.26 for cases) outranks or ties `reacceleration` (0.18–0.26)** at every
   horizon, for both metrics, which is the model saying the residual risk to the reported curve is
   marginally still to the downside even after a −3.1 %/week central rate is booked as the trend.
 * **Deaths carry much more `peak_decline` than cases at `+1`** (0.39 vs 0.26). Two components
@@ -712,12 +717,12 @@ Written probabilities:
   `LEVEL_D`* and still classified against a rate band anchored at the unlagged `C`. Second, the
   deaths distribution is simply wider (90 % width 54.5 % of the median at `+1` against 42.2 % for
   cases), so more mass escapes a band of fixed width. Excluding the harmonisation paths, deaths
-  `+1` reads `continued 0.315 / plateau 0.087 / peak 0.405 / reac 0.197`, so **about 0.025 of the
+  `+1` reads `continued 0.315 / plateau 0.084 / peak 0.404 / reac 0.198`, so **about 0.022 of the
   0.22 reacceleration is the harmonisation branch** landing in that block.
 * **The latent-only sensitivity is printed by the script and reported here rather than hidden.**
   With the one-off reporting accidents removed, cases `continued_trend` would read
-  0.411 / 0.427 / 0.414 / 0.405 and deaths 0.392 / 0.491 / 0.480 / 0.458. The difference at `+1`
-  (+0.05 for cases, +0.09 for deaths) **is** the reporting-artifact contribution to
+  0.411 / 0.426 / 0.413 / 0.404 and deaths 0.391 / 0.490 / 0.480 / 0.457. The difference at `+1`
+  (+0.04 for cases, +0.08 for deaths) **is** the reporting-artifact contribution to
   `any_substantial_change`, and it is larger for deaths because the harmonisation branch sits only
   on that metric.
 
@@ -760,7 +765,7 @@ hazards and probabilities:
 | **Republic of the Congo** | 0.00072 | 0.000 | 0.001 → 0.002 → 0.002 → **0.003** | 0.001 |
 | **Zambia** | 0.00044 | 0.000 | 0.001 → 0.001 → 0.001 → **0.002** | 0.000 |
 | **Angola** | 0.00023 | 0.516 | 0.000 → 0.001 → 0.001 → **0.001** | 0.000 |
-| **ANY_NEIGHBOUR** | — | — | 0.054 → 0.092 → 0.128 → **0.161** | 0.044 |
+| **ANY_NEIGHBOUR** | — | — | 0.054 → 0.092 → 0.128 → **0.161** | 0.045 |
 
 **Per-neighbour judgements, each tied to evidence.**
 
@@ -797,11 +802,11 @@ is scaled day by day by the *same* simulated Ituri and extension trajectories ra
 `TRAJ_POW = 0.90`. `ANY` is then `E[1 − exp(−Σ_i H_i)]` over paths, i.e. **positive dependence**,
 which keeps it strictly below the independent sum. The written values satisfy the required bounds at
 every horizon: `+1` 0.031 ≤ 0.054 ≤ 0.055; `+2` 0.053 ≤ 0.092 ≤ 0.096; `+3` 0.075 ≤ 0.128 ≤ 0.135;
-`+4` **0.095 ≤ 0.161 ≤ 0.173**.
+`+4` **0.095 ≤ 0.161 ≤ 0.174**.
 
 **Local transmission** is the importation hazard lagged **11 days** (import → first locally acquired
 case confirmed) and multiplied by `q_local`. That is why `ANY_NEIGHBOUR` local is **0.000 at +1**
-(the 9-day block is shorter than the 11-day lag) and 0.012 / 0.029 / 0.044 thereafter;
+(the 9-day block is shorter than the 11-day lag) and 0.012 / 0.029 / 0.045 thereafter;
 `local ≤ imported` holds by construction and is asserted, as is the all-zero `+1` column. The
 conditional-on-importation record is not negligible — Uganda's May importation produced 5 local
 cases and Kenya's October index produced 8 secondary cases (4 relatives and 4 hospital staff, all
@@ -997,14 +1002,16 @@ partial check of the cohort's own first reports against the series is unavailabl
 `new_k × 7/block_len_k`, i.e. the Numbers `new` draws themselves, over the same 250 000 paths. The
 regime probabilities are path weights; nothing is classified on the median. The consistency check
 runs the other way too: the median case path moves from 60.16 cases/day at the anchor to **59.0 /
-57.3 / 55.3 / 53.6** per day across the four blocks (531/9, 401/7, 387/7, 375/7). Measured between
-the first and last block mid-points that is `ln(375.3/412.9)/3 = −3.18 %/week`, inside ±`TP_DELTA` of
-its own `C = −0.031` (`|−0.0318 + 0.031| = 0.0008`) — so the modal regime must be `continued_trend`,
-and it is (0.36–0.44), which the validator asserts at `+2…+4`. And `peak_decline` for cases
-(0.24–0.26) is roughly the mass below `lo40` at each horizon translated into a *rate* statement: at
-`+4`, `lo40 = 316` is −25 % on the level of 421.1, i.e. −6.7 %/week, well past the −7.6 % lower
-threshold — so `peak_decline` at `+4` should sit a little under 0.30 minus the share of that mass
-that comes from one-off reporting noise with the rate unchanged. **0.26 is consistent.**
+57.4 / 55.4 / 53.8** per day across the four blocks (531/9, 402/7, 388/7, 376/7). Measured between
+the first and last block mid-points that is `ln(376.4/413.2)/3 = −3.11 %/week`, inside ±`TP_DELTA` of
+its own `C = −0.0297` (`|−0.0311 + 0.0297| = 0.0014`) — so the modal regime must be
+`continued_trend`, and it is (0.37–0.45), which the validator asserts at `+2…+4`. The
+`peak_decline` probability can be read straight off the written Numbers quantiles: at `+4` the
+regime boundary is the weekly flow `421.1 × exp((−0.0297 − 0.045) × 30/7) = 305.8` cases, and the
+written `+4` `new` row has `lo50 = 303` and `lo40 = 317`, so the mass below 305.8 is about
+**0.254** — against a written `peak_decline` of **0.26**, the small excess being paths whose rate
+is inside the band but whose one-off reporting noise pushes the printed block below it.
+**0.26 is consistent.**
 
 **Numbers ↔ underreporting.** §3.1 forecasts **reported** counts, so ascertainment enters only as
 *change* over the window, through the persistent reporting random walks (`ASC_SIG = 0.025/week` on
@@ -1021,7 +1028,7 @@ reported death-to-case relationship is kept consistent with the **different** as
 two metrics: `RHO0 = 0.5339` is a *reported* ratio, and
 `CFR_true = CFR_obs × rho_C / rho_D = 0.527 × 0.484 / 0.640 = 0.399` — the same true CFR §3.4
 reports, because `rho_C` was derived from that identity. The written Numbers medians imply reported
-death-to-case ratios of **0.537, 0.538, 0.540, 0.539** across +1…+4, against 0.545 last week, 0.5351
+death-to-case ratios of **0.536, 0.537, 0.539, 0.539** across +1…+4, against 0.545 last week, 0.5351
 over 14 days, 0.5154 over four weeks and `RHO0 = 0.5339`; the gentle **upward** tilt is the 5-day
 death lag working on a falling case curve, which is exactly the right sign. The validator asserts
 each of these four ratios lies in [0.47, 0.58], that they do not fall across horizons (to a 0.005
@@ -1057,8 +1064,8 @@ earlier onset weeks nearly equals the backfill flowing *out* of it, so
 `421.1 / 0.484 = 871` true onsets/week, whose eventually-confirmed part is `871 × 0.484 = 421.1`.
 That is why §3.1 does **not** add a backfill ramp on top of the latent flow. (Strictly, a declining
 epidemic with a mean reporting delay of ~6.9 days makes the *reported* count run about
-`exp(0.031 × 6.9/7) ≈ 3 %` above the contemporaneous true-onset flow times the reporting rate; that
-bias is inside the level uncertainty `L0_SD = 0.100` and is not separately modelled.) Four deviations
+`exp(0.0297 × 6.9/7) ≈ 3 %` above the contemporaneous true-onset flow times the reporting rate;
+that bias is inside the level uncertainty `L0_SD = 0.100` and is not separately modelled.) Four deviations
 from steady state are modelled explicitly and only there: `P_DEFER = 0.14` (a block's reports
 slipping forward — a transfer, leaving the cumulative coherent), `P_MISS` (the horizon Sunday having
 no sitrep, so the block loses ~1 day to the next), `P_DUMP_C = 0.065` / `P_DUMP_D = 0.035` (a generic
@@ -1070,10 +1077,10 @@ of those two days — the cases confirmed on those days mostly had onsets a week
 does warn is that a reporting slowdown would produce the same two low days with unchanged incidence
 underneath, and the repository gives three concrete candidates inside exactly those days (Haut-Uele
 off the alert table on 19 and 20 November, Ituri's swabbed bodies down to 10 and 8, Tshopo reporting
-nothing). That possibility is carried in the `+1` upside, where `hi90 = 651` is **14 % above** the
+nothing). That possibility is carried in the `+1` upside, where `hi90 = 651` is **13.5 % above** the
 9-day equivalent of the last observed week (573.4), and in the `plateau + reacceleration` mass of
-§3.2 (0.38 at `+1` for cases). The corresponding downside — that the break is real and deepens — is
-carried in `lo90 = 427`, **26 % below** that same reference, and in `peak_decline` (0.26).
+§3.2 (0.37 at `+1` for cases). The corresponding downside — that the break is real and deepens — is
+carried in `lo90 = 427`, **25.5 % below** that same reference, and in `peak_decline` (0.26).
 
 **Spillover ↔ the rest.** Same anchor, same hotspot read, same paths. Each neighbour's daily hazard
 is scaled by the *simulated* Ituri and extension trajectories with its own Ituri share (`S_i`),
@@ -1108,15 +1115,16 @@ sits on a province whose detection is visibly not working.
   probabilities in [0, 1] with the required 2-dp / 3-dp formatting.
 * **Numbers**: `+1` cumulative = anchor + `+1` new at every quantile; cumulative ≥ anchor; cumulative
   non-decreasing across horizons at every quantile and on the medians; `new` 90 % width **as a share
-  of the median** widens with the horizon for both metrics (42.2 → 107.8 % cases, 54.5 → 105.9 %
-  deaths), and absolute widths widen across the three equal 7-day blocks — the normalised test is
+  of the median** widens with the horizon for both metrics (42.2 → 59.8 → 81.1 → 107.8 % cases,
+  54.5 → 70.7 → 83.9 → 105.9 % deaths), and absolute widths widen across the three equal 7-day blocks — the normalised test is
   used because `+1` is a nine-day block this run; median weekly-equivalent flow falls across the four
   blocks for both metrics.
 * **Turning points**: `continued_trend + any_substantial_change = 1` and
   `any_substantial_change = plateau + peak_decline + reacceleration` to the written 2 dp, for all
   eight metric × horizon cells; probabilities derived from the Numbers paths; non-monotone across
   horizons, which the spec permits; the modal single regime for cases at `+2…+4` is asserted to be
-  `continued_trend`, matching the median path of §3.1; and `peak_decline ≥ reacceleration` is
+  `continued_trend`, matching the median path of §3.1 (0.43 / 0.45 / 0.44 for cases); and
+  `peak_decline ≥ reacceleration` is
   asserted for both metrics at every horizon, matching the falling medians.
 * **Spillover**: non-decreasing in k; `local ≤ imported`; `max_i p_i ≤ ANY ≤ min(1, Σ_i p_i)` at all
   four horizons for both events; `ANY` imported strictly increasing; `local_transmission` asserted to

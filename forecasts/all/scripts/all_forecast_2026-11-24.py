@@ -166,15 +166,19 @@ LVL_E_RAW = (LEVEL_W[0] * 219.5 + LEVEL_W[1] * 232.1 + LEVEL_W[2] * 247.2
              + LEVEL_W[3] * 222.75 + LEVEL_W[4] * 221.5 + LEVEL_W[5] * 156.3)    # 217.25
 _sc = LEVEL_C / (LVL_I_RAW + LVL_E_RAW)
 LVL_I, LVL_E = LVL_I_RAW * _sc, LVL_E_RAW * _sc
-# national current drift.  Thirteen documented reads (diagnostics section 2):
-#   7on7 +0.0181, 14on14 -0.0626, 28on28 -0.0001, sun7on7 -0.0356, sun14on14 -0.0426,
-#   weekly fits -0.0620/-0.0272/-0.0252/-0.0066, daily fits over the last 14/17/21/28 daily
-#   increments -0.0298/-0.0653/-0.0351/-0.0735.   Simple mean = -0.03442/week.
+# national current drift.  Thirteen documented reads, all printed by diagnostics section 2 under
+# "cases MODEL read set": the five ratio reads (7on7 +0.01810, 14on14 -0.06265, 28on28 -0.00013,
+# Sunday 7on7 -0.03556, Sunday 14on14 -0.04258), the four WEEKLY log-linear fit slopes
+# (-0.06203, -0.02718, -0.02523, -0.00665 over 4/5/6/8 weeks) and the four DAILY log-linear fit
+# slopes (-0.02979, -0.06531, -0.02782, -0.06185 over the last 14/17/21/28 daily increments).
+# The 4-on-4 and 5-on-5 reads are excluded because both windows are dominated by the 109-case
+# day of 17 November, and the 10-day daily fit is excluded as numerically unstable (-0.269/wk).
+# Simple mean = -0.03297/week.
 # Shrunk 10% toward zero, because this epidemic has repeatedly produced apparent declines that
 # reversed (the five weeks that followed a down week in the last 11 changed by -25.1%, +20.8%,
 # +16.7%, -5.6%, +1.8%) and because Africa CDC stated on 15 Nov that the outbreak is "still not
 # under control".
-RAW_NATIONAL_READ = -0.03442
+RAW_NATIONAL_READ = -0.03297
 NATIONAL_SHRINK = 0.90
 R0_NATIONAL = RAW_NATIONAL_READ * NATIONAL_SHRINK                   # -0.0310/week
 # component reads (simple mean of six: 7on7, 2-week, 4-week span, fit4, fit5, fit8)

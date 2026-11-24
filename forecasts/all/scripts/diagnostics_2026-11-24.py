@@ -339,6 +339,24 @@ for m in re.finditer(r"on (\d+) (\w+) 2026: (\d+) of (?:the )?(\d+) samples anal
     if m.group(2) in MON:
         LAB.setdefault(dt.date(2026, MON[m.group(2)], int(m.group(1))),
                        (int(m.group(3)), int(m.group(4)), float(m.group(5))))
+# "INSP reports 43 of the 753 samples analysed by the laboratories that transmitted their data
+#  positive nationally (5.7%)"  -- the 19 November form
+for m in re.finditer(r"on (\d+) (\w+) 2026: INSP reports (\d+) of the ([\d\s]+) samples analysed"
+                     r"[^.;]{0,120}?positive nationally \((\d+(?:\.\d+)?)%\)", ctxt):
+    if m.group(2) in MON:
+        LAB.setdefault(dt.date(2026, MON[m.group(2)], int(m.group(1))),
+                       (int(m.group(3)), int(m.group(4).replace(" ", "")), float(m.group(5))))
+# "of 625 samples analysed, 39 (6.2%) were positive for Bundibugyo virus" -- the sitrep form,
+# which lives in spread_summary.json rather than context_summary.json
+for p_ in parts:
+    m = re.search(r"N°(\d+) for the reporting day of (\d+) (\w+) 2026", p_)
+    if not m or m.group(3) not in MON:
+        continue
+    day = dt.date(2026, MON[m.group(3)], int(m.group(2)))
+    m2 = re.search(r"of ([\d\s]+) samples analysed, (\d+) \((\d+(?:\.\d+)?)%\) were positive", p_)
+    if m2:
+        LAB.setdefault(day, (int(m2.group(2)), int(m2.group(1).replace(" ", "")),
+                             float(m2.group(3))))
 print("  parsed national laboratory days (positive / samples / %):")
 for d in sorted(LAB):
     if d >= dt.date(2026, 10, 25):

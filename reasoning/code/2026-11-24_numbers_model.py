@@ -211,12 +211,12 @@ P = {
     # sd(log) = 0.116 week on week over the last eight changes (deaths 0.123);
     # gamma-Poisson reporting noise accounts for about 0.10 of that, leaving
     # 0.06-0.09 of genuine rate innovation to split between SD_OFFSET and this.
-    "SD_RW": 0.058,
+    "SD_RW": 0.062,
     # publication-calendar shock, one per window, independent.  2026-11-02 has
     # no sitrep; 2026-10-07 and 2026-10-08 carry no confirmed counts;
     # 2026-10-03, 2026-07-16, 2026-07-29 are absent.  A missing Sunday would
     # move a whole window's reported increment.
-    "SD_REPORT": 0.072,
+    "SD_REPORT": 0.078,
     # regime shift, drawn once per path, switched on from day 8.  Symmetric in
     # magnitude and probability: the evidence pulls both ways and neither side
     # is strong enough to tilt the median.  DOWN: WHO's three-week totals fell;
@@ -245,9 +245,12 @@ P = {
     "PSI_SPREAD": 0.032, "PSI_WALK": 0.030,
     # backlog / reconciliation dump, drawn independently per window so it can
     # recur.  The one comparable event in this series is 2026-07-22
-    # (+369 cases and +236 deaths in a single day).  Nothing like it since,
-    # which is why the probability is small.
-    "P_BACKLOG": 0.07, "BACKLOG_MED": 105.0, "BACKLOG_LSD": 0.55,
+    # (+369 cases and +236 deaths in a single day) -- one event in the 27 weeks
+    # since the series began, i.e. an empirical rate of 0.037/week, which is
+    # what P_BACKLOG is set to (rounded up).  The size is set so that the 95th
+    # percentile of the branch, 130*exp(1.645*0.65) = 378 cases, sits at that
+    # one precedent rather than below it.
+    "P_BACKLOG": 0.04, "BACKLOG_MED": 130.0, "BACKLOG_LSD": 0.65,
     "BACKLOG_DFRAC": 0.55,
     # death harmonisation.  Africa CDC's continental brief of 2026-11-01 and
     # ECDC's 2026-11-05 entry both carry the HARMONISED Ituri death track
@@ -578,7 +581,8 @@ print("\nDEATH growth reads:")
 print("   G_BASE persistence                     %+7.3f%%   weight %.2f"
       % (0.0, P["W_BASE_D"]))
 print("   G_GLM                                  %+7.3f%%   weight %.2f"
-      % (100 * GGLM_D, P["W_GLM_D"]))
+      "   (quasi-Poisson dispersion %.2f)"
+      % (100 * GGLM_D, P["W_GLM_D"], DISP_D))
 print("   G_WK                                   %+7.3f%%   weight %.2f"
       % (100 * GWK_D, P["W_WK_D"]))
 print("   G_WHO                                  %+7.3f%%   weight %.2f"
@@ -1265,7 +1269,7 @@ print("\n   interval-width parameters (effect on the +4 new-cases 90% band,"
 print("   G_REGIME 0.058 -> 0.000 : removes the regime mixture entirely")
 print("   G_REGIME 0.058 -> 0.095 : the 2026-11-17 run's value")
 print("   P_HARM   0.06  -> 0.00  : no harmonisation branch (deaths only)")
-print("   P_BACKLOG 0.07 -> 0.00  : no backlog branch")
+print("   P_BACKLOG 0.04 -> 0.00  : no backlog branch")
 print("   SD_OFFSET/SD_RW/SD_REPORT scale the whole fan; see section F for the"
       " achieved-vs-target table that pins them.")
 

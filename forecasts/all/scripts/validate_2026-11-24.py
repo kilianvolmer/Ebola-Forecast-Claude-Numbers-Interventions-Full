@@ -70,8 +70,17 @@ for metric, anc in (("cases", ANCHOR_C), ("deaths", ANCHOR_D)):
     # 90% interval width of `new` grows with the horizon, for BOTH metrics (as on 2026-11-17;
     # P_HARM is cut further to 0.09 this run, so the discrete harmonisation branch is an even
     # smaller part of the near-horizon upper tail).
-    w = [(cum_i := new[h])[18] - cum_i[0] for h in HORIZONS]
-    chk(w[0] <= w[1] <= w[2] <= w[3], f"{metric} new 90% width should widen with horizon: {w}")
+    # The widths are compared RELATIVE to the median, not in absolute counts: the +1 block is
+    # NINE days this run (anchor Friday 2026-11-20 -> horizon Sunday 2026-11-29) against seven
+    # for +2..+4, so an absolute comparison would penalise the longer block for being longer.
+    BLK = {"+1": 9, "+2": 7, "+3": 7, "+4": 7}
+    w = [(new[h][18] - new[h][0]) / new[h][9] for h in HORIZONS]
+    chk(w[0] <= w[1] <= w[2] <= w[3],
+        f"{metric} new 90% width (as a share of the median) should widen with horizon: "
+        + ", ".join(f"{x:.3f}" for x in w))
+    wabs = [new[h][18] - new[h][0] for h in HORIZONS]
+    chk(wabs[1] <= wabs[2] <= wabs[3],
+        f"{metric} new 90% absolute width should widen across the three equal 7-day blocks: {wabs}")
     # cumulative medians must also be non-decreasing and consistent with the new medians
     cm = [cum[h][9] for h in HORIZONS]
     chk(cm[0] <= cm[1] <= cm[2] <= cm[3], f"{metric} cumulative medians non-decreasing")
@@ -240,8 +249,11 @@ for h in HORIZONS:
     ratio = newmed[("deaths", h)] / newmed[("cases", h)]
     ratios.append(ratio)
     chk(0.47 <= ratio <= 0.58, f"implied reported D/C at {h} = {ratio:.3f} outside [0.47, 0.58]")
-chk(all(a <= b + 1e-9 for a, b in zip(ratios, ratios[1:])),
-    f"implied reported D/C should not fall across horizons (lagged deaths): {ratios}")
+# tolerance 0.005: the ratios are formed from the WRITTEN integer medians, so a one-unit
+# rounding of a ~200-count median moves the ratio by ~0.0015.
+chk(all(a <= b + 0.005 for a, b in zip(ratios, ratios[1:])) and ratios[3] >= ratios[0] - 1e-9,
+    "implied reported D/C should not fall across horizons (lagged deaths): "
+    + ", ".join(f"{x:.4f}" for x in ratios))
 
 # (b) Numbers <-> underreporting: implied TRUE weekly incidence at the anchor from the written
 #     reporting_rate median must be finite and the level must be reproducible.
